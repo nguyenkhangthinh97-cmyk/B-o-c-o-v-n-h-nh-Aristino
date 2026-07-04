@@ -1,0 +1,2118 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ARISTINO Bình Dương · Vận hành báo cáo</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600;700&family=Inter:wght@400;500;600;700&family=Jost:wght@500;600&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+<style>
+:root{
+  --ink:#141414;
+  --ink-soft:#3a3a3a;
+  --canvas:#f7f5f0;
+  --panel:#ffffff;
+  --line:#e3ddd0;
+  --line-strong:#c9c1ac;
+  --brass:#a9822f;
+  --brass-deep:#7c5f22;
+  --brass-soft:#f1e6c9;
+  --good:#3c6e4f;
+  --good-bg:#e7f0e8;
+  --bad:#a2402f;
+  --bad-bg:#f6e6e1;
+  --neutral-bg:#efece3;
+  --shadow: 0 1px 2px rgba(20,20,20,.04), 0 8px 24px rgba(20,20,20,.06);
+  --radius: 2px;
+  --font-display:'Cormorant Garamond', Georgia, serif;
+  --font-body:'Inter', -apple-system, "Segoe UI", sans-serif;
+  --font-label:'Jost', 'Inter', sans-serif;
+}
+*{box-sizing:border-box;}
+html,body{margin:0;padding:0;}
+body{
+  background:var(--canvas);
+  color:var(--ink);
+  font-family:var(--font-body);
+  font-size:14px;
+  line-height:1.5;
+  -webkit-font-smoothing:antialiased;
+}
+::selection{ background:var(--brass-soft); }
+a{ color:var(--brass-deep); }
+
+/* ---------- App shell ---------- */
+#app{ display:flex; min-height:100vh; }
+
+/* Sidebar */
+.sidebar{
+  width:248px; flex:none;
+  background:var(--ink);
+  color:#e9e5da;
+  display:flex; flex-direction:column;
+  position:sticky; top:0; height:100vh;
+}
+.brand{
+  padding:26px 22px 20px 22px;
+  border-bottom:1px solid rgba(233,229,218,.12);
+  display:flex; align-items:center; gap:12px;
+}
+.brand-badge{ width:34px; height:34px; flex:none; }
+.brand-word{
+  font-family:var(--font-label); font-weight:600;
+  letter-spacing:.22em; font-size:15px; color:#f4f1e9;
+}
+.brand-sub{
+  font-family:var(--font-body); font-size:10px; letter-spacing:.08em;
+  color:#a89f8a; margin-top:2px; text-transform:uppercase;
+}
+nav.tabs{ padding:14px 10px; overflow-y:auto; flex:1; }
+.tab-group-label{
+  font-family:var(--font-label); font-size:10.5px; letter-spacing:.14em;
+  text-transform:uppercase; color:#8b8271; margin:16px 12px 6px;
+}
+.tab-btn{
+  display:flex; align-items:center; gap:10px;
+  width:100%; text-align:left; background:none; border:none;
+  color:#d9d4c6; font-family:var(--font-body); font-size:13px; font-weight:500;
+  padding:9px 12px; border-radius:3px; cursor:pointer;
+  margin-bottom:2px;
+}
+.tab-btn svg{ width:15px; height:15px; flex:none; opacity:.75; }
+.tab-btn:hover{ background:rgba(233,229,218,.07); color:#fff; }
+.tab-btn.active{ background:var(--brass); color:#161200; font-weight:600; }
+.tab-btn.active svg{ opacity:1; }
+.sidebar-foot{
+  padding:14px 22px; border-top:1px solid rgba(233,229,218,.12);
+  font-size:11px; color:#948b77;
+}
+
+/* Main column */
+.main{ flex:1; min-width:0; display:flex; flex-direction:column; }
+.topbar{
+  background:var(--panel); border-bottom:1px solid var(--line);
+  padding:14px 28px; display:flex; align-items:center; gap:18px;
+  flex-wrap:wrap; position:sticky; top:0; z-index:20;
+}
+.topbar h1{
+  font-family:var(--font-display); font-weight:600; font-size:22px;
+  margin:0; margin-right:auto; color:var(--ink);
+}
+.field{ display:flex; flex-direction:column; gap:3px; }
+.field label{
+  font-family:var(--font-label); font-size:10px; letter-spacing:.09em;
+  text-transform:uppercase; color:#8a8270;
+}
+select, input[type=text], input[type=number], input[type=date], input[type=tel], textarea{
+  font-family:var(--font-body); font-size:13px; color:var(--ink);
+  background:#fff; border:1px solid var(--line-strong);
+  padding:7px 10px; border-radius:2px; outline:none;
+}
+select:focus, input:focus, textarea:focus{ border-color:var(--brass); box-shadow:0 0 0 3px var(--brass-soft); }
+button{ font-family:var(--font-body); cursor:pointer; }
+.btn{
+  background:var(--ink); color:#f5f2ea; border:1px solid var(--ink);
+  padding:8px 16px; font-size:12.5px; font-weight:600; letter-spacing:.03em;
+  border-radius:2px; display:inline-flex; align-items:center; gap:6px; line-height:1;
+}
+.btn svg{ width:14px; height:14px; flex:none; }
+.icon-btn svg{ width:14px; height:14px; vertical-align:-2px; }
+label.btn{ display:inline-flex; }
+.btn:hover{ background:#000; }
+.btn.brass{ background:var(--brass); border-color:var(--brass); color:#1b1400; }
+.btn.brass:hover{ background:var(--brass-deep); border-color:var(--brass-deep); color:#fff; }
+.btn.ghost{ background:transparent; color:var(--ink); border:1px solid var(--line-strong); }
+.btn.ghost:hover{ background:var(--neutral-bg); }
+.btn.danger{ background:transparent; color:var(--bad); border:1px solid var(--bad); }
+.btn.danger:hover{ background:var(--bad-bg); }
+.btn.sm{ padding:5px 10px; font-size:11.5px; }
+
+.content{ padding:26px 28px 60px; flex:1; }
+.hint{ color:#8a8270; font-size:12px; margin:2px 0 0; }
+
+/* Cards & sections */
+.card{
+  background:var(--panel); border:1px solid var(--line);
+  border-radius:var(--radius); padding:20px 22px; margin-bottom:20px;
+  box-shadow:var(--shadow);
+}
+.card h2{
+  font-family:var(--font-display); font-size:20px; font-weight:600;
+  margin:0 0 4px; color:var(--ink);
+}
+.card .desc{ color:#7d7563; font-size:12.5px; margin:0 0 16px; }
+.section-row{ display:flex; gap:20px; flex-wrap:wrap; }
+.grid-3{ display:grid; grid-template-columns:repeat(3,1fr); gap:14px; }
+.grid-4{ display:grid; grid-template-columns:repeat(4,1fr); gap:14px; }
+.grid-6{ display:grid; grid-template-columns:repeat(6,1fr); gap:14px; }
+@media(max-width:1100px){ .grid-3,.grid-4,.grid-6{ grid-template-columns:repeat(2,1fr);} }
+
+.kpi{
+  border:1px solid var(--line); border-radius:2px; padding:14px 16px;
+  background:linear-gradient(180deg,#fff, #fbfaf6);
+}
+.kpi .lbl{ font-family:var(--font-label); font-size:10.5px; letter-spacing:.08em; text-transform:uppercase; color:#8a8270; }
+.kpi .val{ font-family:var(--font-display); font-size:26px; font-weight:700; margin-top:4px; color:var(--ink); }
+.kpi .sub{ font-size:11.5px; color:#8a8270; margin-top:3px; }
+.kpi .sub.good{ color:var(--good); } .kpi .sub.bad{ color:var(--bad); }
+
+.progress{ height:7px; background:var(--neutral-bg); border-radius:6px; overflow:hidden; margin-top:8px;}
+.progress > div{ height:100%; background:var(--brass); }
+.progress.good > div{ background:var(--good); }
+.progress.bad > div{ background:var(--bad); }
+
+.tag{ display:inline-block; padding:2px 9px; border-radius:20px; font-size:11px; font-weight:600; }
+.tag.on{ background:var(--good-bg); color:var(--good); }
+.tag.off{ background:var(--bad-bg); color:var(--bad); }
+.tag.neutral{ background:var(--neutral-bg); color:#7d7563; }
+
+/* Tables */
+.table-wrap{ overflow-x:auto; border:1px solid var(--line); border-radius:2px; }
+table.data-table{ border-collapse:collapse; width:100%; min-width:640px; font-size:12.8px; }
+table.data-table th{
+  background:var(--ink); color:#efe9da; font-family:var(--font-label);
+  font-weight:500; letter-spacing:.03em; text-align:left; padding:9px 10px;
+  white-space:nowrap; position:sticky; top:0;
+}
+table.data-table td{ padding:7px 10px; border-bottom:1px solid var(--line); white-space:nowrap; }
+table.data-table tr:last-child td{ border-bottom:none; }
+table.data-table tbody tr:hover{ background:#faf8f2; }
+table.data-table td input, table.data-table td select{
+  border:1px solid transparent; background:transparent; width:100%; padding:4px 5px; font-size:12.8px;
+}
+table.data-table td input:hover, table.data-table td select:hover{ border-color:var(--line-strong); }
+table.data-table tr.total-row td{ font-weight:700; background:var(--brass-soft); }
+table.data-table tr.weekend td{ background:#faf5e8; }
+table.data-table.compact{ font-size:11.8px; }
+table.data-table.compact th, table.data-table.compact td{ padding:5px 6px; }
+table.data-table.compact td select{ min-width:96px; }
+table.data-table.compact td input[type=text]{ min-width:90px; }
+table.data-table.compact td input[type=date]{ min-width:118px; }
+
+.badge-rank{ font-size:12px; white-space:nowrap; }
+.icon-btn{ background:none; border:none; color:#a2402f; cursor:pointer; font-size:15px; padding:2px 6px; }
+.icon-btn:hover{ color:#7a2c1f; }
+
+.empty-state{ text-align:center; padding:34px 10px; color:#8a8270; }
+.empty-state .big{ font-family:var(--font-display); font-size:20px; color:var(--ink); margin-bottom:6px;}
+
+.pill-tabs{ display:flex; gap:6px; margin-bottom:16px; flex-wrap:wrap; }
+.pill-tabs button{
+  border:1px solid var(--line-strong); background:#fff; padding:6px 14px;
+  border-radius:20px; font-size:12px; font-weight:600; color:var(--ink-soft);
+}
+.pill-tabs button.active{ background:var(--ink); color:#f5f2ea; border-color:var(--ink); }
+
+textarea.note{ width:100%; min-height:90px; resize:vertical; }
+textarea.note.lg{ min-height:180px; }
+
+.toast{
+  position:fixed; bottom:22px; right:22px; background:var(--ink); color:#f5f2ea;
+  padding:11px 18px; border-radius:2px; font-size:13px; box-shadow:var(--shadow);
+  opacity:0; transform:translateY(8px); transition:.25s; pointer-events:none; z-index:100;
+}
+.toast.show{ opacity:1; transform:translateY(0); }
+
+.day-check-grid{ display:flex; flex-wrap:wrap; gap:4px; margin-top:8px; }
+.day-check{
+  width:30px; height:30px; border:1px solid var(--line-strong); border-radius:3px;
+  display:flex; align-items:center; justify-content:center; font-size:11px; cursor:pointer;
+  background:#fff; color:#7d7563; user-select:none;
+}
+.day-check.done{ background:var(--good); border-color:var(--good); color:#fff; font-weight:700; }
+.day-check.weekend-off{ background:#faf5e8; }
+
+.two-col{ display:grid; grid-template-columns:1fr 1fr; gap:20px; }
+@media(max-width:900px){ .two-col{ grid-template-columns:1fr; } }
+
+.mini-note{ font-size:11.5px; color:#8a8270; margin-top:6px; }
+.divider{ height:1px; background:var(--line); margin:18px 0; }
+
+.staff-chip{
+  display:inline-flex; align-items:center; gap:6px; background:var(--neutral-bg);
+  padding:4px 10px 4px 4px; border-radius:20px; font-size:12px; margin:2px 4px 2px 0;
+}
+.staff-chip .dot{ width:20px;height:20px;border-radius:50%; background:var(--brass); color:#fff; font-size:10px;
+  display:flex;align-items:center;justify-content:center; font-weight:700;}
+.staff-chip button{ background:none;border:none;color:#a2402f;cursor:pointer;font-size:13px; }
+
+.collapsible-head{ display:flex; align-items:center; justify-content:space-between; cursor:pointer; }
+.collapsible-head .chev{ transition:.2s; }
+.collapsible-head.open .chev{ transform:rotate(90deg); }
+
+@media print{ .sidebar,.topbar{ display:none; } }
+</style>
+</head>
+<body>
+<div id="app"></div>
+<div class="toast" id="toast"></div>
+<script>
+// ================= ARISTINO VẬN HÀNH BÁO CÁO =================
+const STORAGE_KEY = 'aristino_van_hanh_v1';
+const STORES = ["Aristino Bình Dương"];
+const WEEKDAY_VN = ['Chủ nhật','Thứ 2','Thứ 3','Thứ 4','Thứ 5','Thứ 6','Thứ 7'];
+const GROUPS = ["Polo","Sơ mi dài tay","Sơ mi ngắn tay","Short","Quần tây","Quần jeans","Vest","Phụ kiện","Tất nam","Nước hoa","Tủ đồ"];
+const RANK_TIERS = [
+  {min:100, label:'🌟 Tỏa sáng', cls:'on'},
+  {min:80,  label:'💪 Rất tốt', cls:'on'},
+  {min:50,  label:'🤝 Cùng bứt phá', cls:'neutral'},
+  {min:-Infinity, label:'⚠️ Cần cố gắng', cls:'off'},
+];
+const DAOTAO_TEMPLATE = [
+  {tuan:'Tuần 1',chude:'Quy trình bán hàng',mt:'Đồng nhất quy trình tư vấn',kpi:'CR, Bill',ht:'Role Play + Coaching',owner:'QLCH'},
+  {tuan:'Tuần 1',chude:'Kiến thức BST mới & sản phẩm trọng tâm',mt:'Tăng tự tin tư vấn',kpi:'Doanh thu BST, 1SP',ht:'Học sản phẩm',owner:'QLCH'},
+  {tuan:'Tuần 2',chude:'Kỹ năng khám phá nhu cầu khách hàng',mt:'Tăng tỷ lệ chốt',kpi:'CR',ht:'Role Play',owner:'QLCH'},
+  {tuan:'Tuần 2',chude:'Kỹ năng bán kèm (Cross Sell)',mt:'Tăng UPT, 1SP',kpi:'UPT, 1SP',ht:'Coaching tại quầy',owner:'QLCH'},
+  {tuan:'Tuần 3',chude:'Nâng AOV bằng Combo & Outfit',mt:'Tăng giá trị hóa đơn',kpi:'AOV',ht:'Thực hành thực tế',owner:'QLCH'},
+  {tuan:'Tuần 3',chude:'Xử lý từ chối khách hàng',mt:'Giảm mất đơn',kpi:'CR',ht:'Case Study',owner:'QLCH'},
+  {tuan:'Tuần 4',chude:'Review video bán hàng',mt:'Sửa lỗi tư vấn',kpi:'Sales Skill',ht:'Coaching 1-1',owner:'QLCH'},
+  {tuan:'Tuần 4',chude:'Tổng kết tháng & Best Practice',mt:'Nhân rộng cách làm tốt',kpi:'Tất cả KPI',ht:'Chia sẻ nhóm',owner:'QLCH'},
+];
+const COACHING_TEMPLATE = [
+  {kpi:'Traffic thấp', noidung:'Thu hút khách vào cửa hàng'},
+  {kpi:'CR thấp', noidung:'Khám phá nhu cầu, xử lý từ chối'},
+  {kpi:'AOV thấp', noidung:'Mix đồ, bán outfit'},
+  {kpi:'UPT thấp', noidung:'Bán kèm phụ kiện'},
+  {kpi:'1SP thấp', noidung:'Chốt thêm sản phẩm thứ hai'},
+  {kpi:'Doanh thu nước hoa thấp', noidung:'Tư vấn mùi hương theo nhu cầu'},
+  {kpi:'Gift Voucher thấp', noidung:'Các bước tiếp cận và tư vấn tủ đồ. Chăm sóc khách hàng cũ, mới'},
+];
+const HANGHOA_TEMPLATE = [
+  {hangmuc:'1. Quản lý tồn kho',noidung:'Kiểm soát tồn kho theo nhóm hàng, size, màu',kpi:'Ngày tồn kho, Sell-through, Stock Cover',chuky:'Hàng tuần'},
+  {hangmuc:'2. Đủ size - đủ màu',noidung:'Kiểm tra tỷ lệ đủ size của các mã bán chạy',kpi:'% Đủ size, % Thiếu size',chuky:'2 lần/tuần'},
+  {hangmuc:'3. Hàng bán chậm',noidung:'Lập danh sách hàng bán chậm >30/60/90 ngày',kpi:'Giá trị tồn chậm, số mã tồn lâu',chuky:'Hàng tuần'},
+  {hangmuc:'4. Hàng bán chạy',noidung:'Theo dõi Top SKU để bổ sung kịp thời',kpi:'OOS Rate, Top SKU thiếu hàng',chuky:'Hàng ngày'},
+  {hangmuc:'5. Điều chuyển hàng hóa',noidung:'Điều chuyển giữa các cửa hàng khi lệch tồn',kpi:'Tỷ lệ điều chuyển thành công',chuky:'Hàng tuần'},
+  {hangmuc:'6. Kiểm kê',noidung:'Kiểm kê định kỳ và kiểm kê đột xuất',kpi:'Sai lệch kiểm kê (%)',chuky:'Theo kế hoạch'},
+  {hangmuc:'7. Thất thoát hàng hóa',noidung:'Phân tích nguyên nhân chênh lệch',kpi:'Shrinkage %',chuky:'Hàng tháng'},
+  {hangmuc:'8. VM hàng hóa',noidung:'Kiểm tra trưng bày đúng guideline',kpi:'VM Score',chuky:'Hàng tuần'},
+  {hangmuc:'9. Chất lượng hàng hóa',noidung:'Kiểm tra lỗi, bẩn, hư hỏng',kpi:'% Hàng lỗi',chuky:'Hàng tuần'},
+  {hangmuc:'10. Hàng mùa vụ',noidung:'Theo dõi tiến độ bán BST, chương trình',kpi:'Sell-through BST',chuky:'Hàng tuần'},
+  {hangmuc:'11. Hàng cần thanh lý',noidung:'Xác định mã cần xử lý',kpi:'Giá trị tồn cần xử lý',chuky:'Hàng tháng'},
+  {hangmuc:'12. Forecast hàng hóa',noidung:'Dự báo nhu cầu nhập theo doanh số',kpi:'Forecast Accuracy',chuky:'Hàng tháng'},
+];
+const ZALO_TEMPLATE = {
+  ketban: 'Dạ em chào anh/chị\nĐây là Zalo của Aristino – chi nhánh [Tên cửa hàng]. Em xin phép kết bạn để tiện hỗ trợ và gửi thông tin ưu đãi đến anh/chị ạ.',
+  sauMuaHang: 'Chào anh/chị [Tên],\n\nEm là [Tên NV] bên cửa hàng Aristino. Cảm ơn anh/chị đã ghé mua sản phẩm tại cửa hàng.\n\nMột vài lưu ý để sản phẩm luôn đẹp và bền:\n✅ Giặt riêng 1-2 lần đầu nếu màu đậm\n✅ Lộn mặt trái trước khi giặt, ưu tiên nước lạnh\n✅ Hạn chế thuốc tẩy, sấy nhiệt độ cao\n✅ Phơi nơi thoáng mát\n\nCần tư vấn thêm anh/chị cứ nhắn em bất cứ lúc nào ạ!',
+  sinhNhatLan1: 'Aristino xin gửi lời chúc mừng sinh nhật Anh/Chị! 🎉\nNhân dịp này, Aristino gửi tặng Anh/Chị Voucher trị giá 100.000đ, áp dụng tại showroom, thời hạn 30 ngày.\nKính mời Anh/Chị ghé showroom trải nghiệm bộ sưu tập mới. Cảm ơn Anh/Chị đã đồng hành cùng Aristino!',
+  sinhNhatNhacLai: 'Aristino xin phép nhắc lại: Anh/Chị hiện có Voucher sinh nhật 100.000đ vẫn còn hiệu lực.\nRất mong Anh/Chị ghé showroom trong thời gian tới để sử dụng ưu đãi ạ!',
+};
+const DEFAULT_SHIFT_DEFS = [
+  {code:'4', label:'Ca 4 (8h-16h)', color:'#dcefe3'},
+  {code:'6', label:'Ca 6 (14h-22h)', color:'#dbe7f6'},
+  {code:'Ca2C', label:'Ca gãy 8h-22h', color:'#f1e6c9'},
+  {code:'Đào tạo', label:'Đào tạo', color:'#e6dcf3'},
+  {code:'OFF', label:'Nghỉ (OFF)', color:'#efece3'},
+];
+const CALL_SCRIPT_TEMPLATE = 'Dạ em xin chào anh/chị. Em là [Tên nhân viên], gọi từ Showroom Aristino Bình Dương.\n\nEm xin phép làm phiền anh/chị khoảng 1 phút để thông tin về chương trình ưu đãi.\n\n[Nội dung ưu đãi / voucher]\n\nNếu anh/chị thuận tiện, em xin phép kết bạn Zalo để gửi voucher và cập nhật chương trình mới.\n\nEm cảm ơn anh/chị đã dành thời gian nghe máy. Chúc anh/chị nhiều sức khỏe!';
+const INTEGRITY_TEMPLATE = "- Mỗi bạn gọi ít nhất 5 cuộc gọi thành công / ngày\n- Traffic thấp, mỗi lượt bán cố gắng tư vấn từ 2 sản phẩm để nâng UPT => ATV => doanh thu\n- Phát bóng / hoạt náo theo lịch và báo cáo hình ảnh\n- Báo cáo doanh thu vào Kế hoạch vận hành mỗi ngày, theo sát target cá nhân\n- Quay video mix-match theo lịch tuần và báo cáo đầy đủ";
+
+function uid(){ return Math.random().toString(36).slice(2,10)+Date.now().toString(36).slice(-4); }
+function fmtMoney(n){ n=Math.round(n||0); return n.toLocaleString('vi-VN')+'đ'; }
+function fmtSigned(n){ n=Math.round(n||0); const s = n.toLocaleString('vi-VN')+'đ'; return n>0 ? '+'+s : s; }
+function fmtNum(n,d){ return (n||0).toLocaleString('vi-VN',{maximumFractionDigits:d==null?1:d}); }
+function pad2(n){ return n<10?'0'+n:''+n; }
+function ymKey(d){ return d.getFullYear()+'-'+pad2(d.getMonth()+1); }
+function ymdKey(d){ return d.getFullYear()+'-'+pad2(d.getMonth()+1)+'-'+pad2(d.getDate()); }
+function parseYmd(s){ const [y,m,d]=s.split('-').map(Number); return new Date(y,m-1,d); }
+function parseYm(s){ const [y,m]=s.split('-').map(Number); return {y,m}; }
+function daysInMonth(y,m){ return new Date(y,m,0).getDate(); }
+function isWeekend(d){ const w=d.getDay(); return w===0||w===6; }
+function monthLabel(ymStr){ const {y,m}=parseYm(ymStr); return 'Tháng '+m+'/'+y; }
+function todayYmd(){ return ymdKey(new Date()); }
+function escapeHtml(s){ return (s==null?'':String(s)).replace(/[&<>"']/g, c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
+function nl2br(s){ return escapeHtml(s).replace(/\n/g,'<br>'); }
+
+function nextMonths(n){
+  const out=[]; const now=new Date(); now.setDate(1);
+  for(let i=0;i<n;i++){ const d=new Date(now.getFullYear(), now.getMonth()+i, 1); out.push(ymKey(d)); }
+  return out;
+}
+
+function defaultStoreState(){
+  return {
+    staff: [],
+    targets: {},      // ym -> {target,atv,utp,cr,dtNuocHoa,dtTuDo,weekendMultiplier,dailyTargets,distributed}
+    planActions: {},  // ym -> [action rows]
+    dailyActual: {},  // ymd -> number (tổng doanh thu ngày, tổng hợp)
+    sales: [],         // {id, date(ymd), staffId, group, amount, billNo}
+    flowExtra: {},     // ymd -> { staffId: {giftVoucher, nuocHoa} }
+    flowFocus: 'revenue',
+    flowCustomFocus: [], // [{id, label, group}] chỉ số tuỳ chỉnh đọc theo nhóm hàng từ Nhập dữ liệu
+    tudo: [],          // wardrobe customers
+    daotao: {},        // ym -> {weekly:[...], coaching:[...]}
+    hanghoa: {},        // ym -> [...]
+    integrity: {},      // ym -> text
+    goidien: {},         // ym -> {list:[...]}
+    zalo: null,          // templates (persistent, cloned from ZALO_TEMPLATE once)
+    phanca: {},           // weekKey(ymd of Monday) -> {rows:[{staffId, cells:{ymd:val}}]}
+    shiftDefs: JSON.parse(JSON.stringify(DEFAULT_SHIFT_DEFS)), // mã ca + màu, có thể bổ sung
+  };
+}
+
+function loadState(){
+  let raw=null;
+  try{ raw=localStorage.getItem(STORAGE_KEY); }catch(e){}
+  let st=null;
+  if(raw){ try{ st=JSON.parse(raw); }catch(e){ st=null; } }
+  if(!st){
+    st={ currentStore: STORES[0], currentMonth: ymKey(new Date()), currentDate: todayYmd(), stores:{} };
+  }
+  if(!st.stores) st.stores={};
+  STORES.forEach(s=>{ if(!st.stores[s]) st.stores[s]=defaultStoreState(); });
+  // vá các trường mới cho dữ liệu cũ (an toàn ngược)
+  Object.values(st.stores).forEach(store=>{
+    const def = defaultStoreState();
+    Object.keys(def).forEach(k=>{ if(store[k]===undefined) store[k]=def[k]; });
+    store.sales.forEach(r=>{ if(!r.billNo) r.billNo = r.id; });
+  });
+  if(!st.currentStore || !STORES.includes(st.currentStore)) st.currentStore=STORES[0];
+  if(!st.currentMonth) st.currentMonth=ymKey(new Date());
+  if(!st.currentDate) st.currentDate=todayYmd();
+  return st;
+}
+let STATE = loadState();
+function saveState(){
+  try{ localStorage.setItem(STORAGE_KEY, JSON.stringify(STATE)); }catch(e){ console.error('save failed', e); }
+}
+function curStore(){ return STATE.stores[STATE.currentStore]; }
+function toast(msg){
+  const t=document.getElementById('toast'); t.textContent=msg; t.classList.add('show');
+  clearTimeout(window.__toastT); window.__toastT=setTimeout(()=>t.classList.remove('show'), 2200);
+}
+// ================= LOGIC NGHIỆP VỤ =================
+
+function activeStaff(store){ return store.staff.filter(s=>s.active!==false); }
+
+function getOrInitTarget(store, ym){
+  if(!store.targets[ym]){
+    store.targets[ym] = { target:0, atv:2000000, utp:2.5, cr:0.65, dtNuocHoa:0, dtTuDo:0, weekendMultiplier:1.5, distributed:false, dailyTargets:{} };
+  }
+  return store.targets[ym];
+}
+
+// Distribute month target across days, weighted by weekend multiplier
+function distributeTarget(store, ym){
+  const t = getOrInitTarget(store, ym);
+  const {y,m} = parseYm(ym);
+  const nd = daysInMonth(y,m);
+  let totalWeight=0;
+  const weights=[];
+  for(let d=1; d<=nd; d++){
+    const dt = new Date(y,m-1,d);
+    const w = isWeekend(dt) ? t.weekendMultiplier : 1;
+    weights.push(w); totalWeight+=w;
+  }
+  const daily={};
+  for(let d=1; d<=nd; d++){
+    const dt = new Date(y,m-1,d);
+    const key = ymdKey(dt);
+    daily[key] = totalWeight>0 ? (t.target * weights[d-1] / totalWeight) : 0;
+  }
+  t.dailyTargets = daily;
+  t.distributed = true;
+  saveState();
+}
+
+function dailyTargetFor(store, ymd){
+  const ym = ymd.slice(0,7);
+  const t = store.targets[ym];
+  if(!t || !t.distributed) return 0;
+  return t.dailyTargets[ymd] || 0;
+}
+
+function staffDailyTarget(store, ymd, staffId){
+  const dayTotal = dailyTargetFor(store, ymd);
+  const staffs = activeStaff(store);
+  const sumHeso = staffs.reduce((a,s)=>a+(Number(s.heso)||0),0);
+  if(sumHeso<=0) return 0;
+  const s = staffs.find(x=>x.id===staffId);
+  if(!s) return 0;
+  return dayTotal * (Number(s.heso)||0) / sumHeso;
+}
+
+function salesForDate(store, ymd){ return store.sales.filter(r=>r.date===ymd); }
+function salesForMonth(store, ym){ return store.sales.filter(r=>r.date.slice(0,7)===ym); }
+function salesForRange(store, from, to){ return store.sales.filter(r=>r.date>=from && r.date<=to); }
+
+function recomputeDailyActual(store){
+  const map={};
+  store.sales.forEach(r=>{ map[r.date]=(map[r.date]||0)+Number(r.amount||0); });
+  store.dailyActual = map;
+}
+
+function monthActualTotal(store, ym){
+  return Object.keys(store.dailyActual).filter(k=>k.slice(0,7)===ym)
+    .reduce((a,k)=>a+store.dailyActual[k],0);
+}
+
+function groupBills(rows){
+  const map = {};
+  rows.forEach(r=>{
+    const key = r.staffId+'|'+(r.billNo||r.id);
+    if(!map[key]) map[key] = {staffId:r.staffId, billNo:r.billNo||r.id, total:0, date:r.date};
+    map[key].total += Number(r.amount||0);
+  });
+  return Object.values(map);
+}
+
+function staffRevenueOnDate(store, ymd, staffId){
+  return salesForDate(store, ymd).filter(r=>r.staffId===staffId).reduce((a,r)=>a+Number(r.amount||0),0);
+}
+function staffBillsOnDate(store, ymd, staffId){
+  return groupBills(salesForDate(store, ymd).filter(r=>r.staffId===staffId)).length;
+}
+
+function rankFor(pct){
+  for(const tier of RANK_TIERS){ if(pct>=tier.min) return tier; }
+  return RANK_TIERS[RANK_TIERS.length-1];
+}
+
+function atvBucket(amount){
+  if(amount < 1000000) return 0;
+  if(amount < 1500000) return 1;
+  if(amount < 2000000) return 2;
+  return 3;
+}
+
+function ensurePlanActions(store, ym){
+  if(!store.planActions[ym]){
+    // clone previous month if exists, else empty
+    const months = Object.keys(store.planActions).sort();
+    const prev = months.filter(x=>x<ym).pop();
+    if(prev){
+      store.planActions[ym] = JSON.parse(JSON.stringify(store.planActions[prev])).map(r=>({...r, done:{}, thucDat:0}));
+    } else {
+      store.planActions[ym] = [];
+    }
+  }
+  return store.planActions[ym];
+}
+
+function ensureDaotao(store, ym){
+  if(!store.daotao[ym]){
+    store.daotao[ym] = { weekly: JSON.parse(JSON.stringify(DAOTAO_TEMPLATE)), coaching: JSON.parse(JSON.stringify(COACHING_TEMPLATE)) };
+  }
+  return store.daotao[ym];
+}
+function ensureHanghoa(store, ym){
+  if(!store.hanghoa[ym]){ store.hanghoa[ym] = JSON.parse(JSON.stringify(HANGHOA_TEMPLATE)); }
+  return store.hanghoa[ym];
+}
+function ensureIntegrity(store, ym){
+  if(store.integrity[ym]==null){ store.integrity[ym] = INTEGRITY_TEMPLATE; }
+  return store.integrity[ym];
+}
+function ensureGoidien(store, ym){
+  if(!store.goidien[ym]){ store.goidien[ym] = { list: [], script: CALL_SCRIPT_TEMPLATE }; }
+  return store.goidien[ym];
+}
+function ensureZalo(store){
+  if(!store.zalo){ store.zalo = JSON.parse(JSON.stringify(ZALO_TEMPLATE)); }
+  return store.zalo;
+}
+function mondayOf(ymd){
+  const d=parseYmd(ymd);
+  const wd=d.getDay();
+  const diff = (wd===0? -6 : 1-wd);
+  const mon=new Date(d.getFullYear(), d.getMonth(), d.getDate()+diff);
+  return ymdKey(mon);
+}
+function ensurePhanca(store, weekKey){
+  if(!store.phanca[weekKey]){
+    store.phanca[weekKey] = { rows: activeStaff(store).map(s=>({staffId:s.id, cells:{}})) };
+  }
+  return store.phanca[weekKey];
+}
+
+function normalizePhone(p){
+  let d = String(p||'').replace(/\D/g,'');
+  if(d.startsWith('84') && d.length>9) d = '0'+d.slice(2);
+  return d;
+}
+// Dùng 7 số cuối để đối chiếu, vì file Data xuất từ hệ thống thường ẩn 3 số đầu (VD: ***7072789)
+function phoneMatchKey(p){
+  const d = normalizePhone(p);
+  return d.length>=7 ? d.slice(-7) : d;
+}
+
+// Tìm các lần khách quay lại dùng Gift Voucher Tủ đồ (doanh số = 0, có đơn giá, sau ngày mua tủ đồ)
+function wardrobeRedemptions(store, phone, afterDate){
+  const key = phoneMatchKey(phone);
+  if(!key) return [];
+  const matches = store.sales.filter(r=>{
+    return phoneMatchKey(r.phone)===key && r.date>afterDate && Number(r.amount||0)===0 && Number(r.unitPrice||0)>0;
+  });
+  const map = {};
+  matches.forEach(r=>{
+    const key = r.billNo || r.id;
+    if(!map[key]) map[key] = {billNo:key, date:r.date, total:0};
+    map[key].total += Number(r.unitPrice||0);
+  });
+  return Object.values(map).sort((a,b)=>a.date.localeCompare(b.date));
+}
+
+function wardrobeStatus(store, customer){
+  const redemptions = wardrobeRedemptions(store, customer.sdt, customer.ngayMuaDau);
+  const used = redemptions.reduce((a,r)=>a+r.total,0);
+  const giftVoucher = Number(customer.giftVoucher)||0;
+  const remaining = giftVoucher - used;
+  const depleted = !!customer.manualClosed || remaining<=0;
+  return { redemptions, used, remaining: Math.max(0,remaining), depleted, visits: redemptions.length };
+}
+
+function callStats(list){
+  const byStaff = {};
+  list.forEach(c=>{
+    const key = c.staff || '(chưa gán)';
+    if(!byStaff[key]) byStaff[key]={total:0, success:0, noanswer:0, callback:0};
+    byStaff[key].total++;
+    if(c.status==='Thành công') byStaff[key].success++;
+    else if(c.status==='Không nghe máy') byStaff[key].noanswer++;
+    else if(c.status==='Hẹn gọi lại') byStaff[key].callback++;
+  });
+  return byStaff;
+}
+// ================= APP SHELL =================
+const TABS = [
+  {group:'TỔNG QUAN', items:[
+    {id:'dashboard', label:'Bảng điều hành', icon:'grid'},
+  ]},
+  {group:'KẾ HOẠCH', items:[
+    {id:'mtthang', label:'Mục tiêu tháng', icon:'target'},
+    {id:'planh2', label:'Kế hoạch vận hành', icon:'calendar'},
+  ]},
+  {group:'DỮ LIỆU BÁN HÀNG', items:[
+    {id:'data', label:'Nhập dữ liệu', icon:'table'},
+    {id:'flow', label:'Flow chỉ số', icon:'flow'},
+    {id:'atv', label:'ATV', icon:'chart'},
+  ]},
+  {group:'CHĂM SÓC KHÁCH HÀNG', items:[
+    {id:'tudo', label:'Tủ đồ', icon:'wardrobe'},
+    {id:'goidien', label:'Gọi điện', icon:'phone'},
+    {id:'zalo', label:'Zalo', icon:'chat'},
+  ]},
+  {group:'VẬN HÀNH ĐỘI NGŨ', items:[
+    {id:'daotao', label:'Đào tạo', icon:'book'},
+    {id:'phanca', label:'Phân ca', icon:'clock'},
+    {id:'hanghoa', label:'Hàng hóa', icon:'box'},
+    {id:'integrity', label:'Integrity', icon:'shield'},
+  ]},
+];
+const ICONS = {
+  grid:'<rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/>',
+  target:'<circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="4"/><circle cx="12" cy="12" r=".6" fill="currentColor"/>',
+  calendar:'<rect x="3" y="5" width="18" height="16" rx="1"/><path d="M3 9h18M8 3v4M16 3v4"/>',
+  table:'<rect x="3" y="4" width="18" height="16" rx="1"/><path d="M3 10h18M9 4v16"/>',
+  flow:'<path d="M4 6h6M4 12h10M4 18h16"/><circle cx="16" cy="6" r="2"/><circle cx="20" cy="18" r="2"/>',
+  chart:'<path d="M4 20V10M11 20V4M18 20v-7"/>',
+  wardrobe:'<rect x="4" y="3" width="16" height="18" rx="1"/><path d="M12 3v18M4 10h16"/>',
+  phone:'<path d="M6 3h3l2 5-2.5 2A11 11 0 0 0 14 15.5l2-2.5 5 2v3a2 2 0 0 1-2 2A16 16 0 0 1 4 5a2 2 0 0 1 2-2z"/>',
+  chat:'<path d="M21 12a8 8 0 1 1-3.5-6.6"/><path d="M21 3v6h-6"/>',
+  book:'<path d="M4 4h11a3 3 0 0 1 3 3v13H7a3 3 0 0 1-3-3z"/><path d="M4 4v13a3 3 0 0 0 3 3"/>',
+  clock:'<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',
+  box:'<path d="M21 8l-9-5-9 5 9 5 9-5z"/><path d="M3 8v8l9 5 9-5V8"/><path d="M12 13v8"/>',
+  shield:'<path d="M12 3l7 3v6c0 5-3.5 8-7 9-3.5-1-7-4-7-9V6z"/>',
+  plus:'<path d="M12 5v14M5 12h14"/>',
+  trash:'<path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/>',
+  copy:'<rect x="8" y="8" width="12" height="12" rx="1"/><path d="M4 16V4h12"/>',
+};
+function icon(name){ return `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">${ICONS[name]||''}</svg>`; }
+const BADGE_SVG = `<svg class="brand-badge" viewBox="0 0 60 60" fill="none" xmlns="http://www.w3.org/2000/svg">
+<circle cx="30" cy="30" r="27" stroke="#f4f1e9" stroke-width="1.4"/>
+<circle cx="30" cy="30" r="22" stroke="#f4f1e9" stroke-width="1.4"/>
+<path fill="#f4f1e9" d="M30 12l3.2 9.2 9.6-3.6-6.2 8 9.4 3.4-9.8 1.6 3.6 9.4-8-6.2-3.8 9.2-2-9.8-9.2 4 5.4-8.4-9.6-2.8 9.8-2.4-4.8-8.8 8.6 5-1.2-8z"/>
+</svg>`;
+
+let ACTIVE_TAB = 'dashboard';
+
+function renderShell(){
+  const app = document.getElementById('app');
+  app.innerHTML = `
+    <div class="sidebar">
+      <div class="brand">${BADGE_SVG}<div><div class="brand-word">ARISTINO</div><div class="brand-sub">Showroom Bình Dương</div></div></div>
+      <nav class="tabs">${TABS.map(g=>`
+        <div class="tab-group-label">${g.group}</div>
+        ${g.items.map(it=>`<button class="tab-btn" data-tab="${it.id}">${icon(it.icon)}<span>${it.label}</span></button>`).join('')}
+      `).join('')}</nav>
+      <div class="sidebar-foot">
+        <div style="display:flex; gap:6px; margin-bottom:10px;">
+          <button class="btn ghost sm" style="flex:1; color:#e9e5da; border-color:rgba(233,229,218,.3);" onclick="App.exportData()">Xuất dữ liệu</button>
+          <label class="btn ghost sm" style="flex:1; text-align:center; color:#e9e5da; border-color:rgba(233,229,218,.3); margin:0;">
+            Nhập dữ liệu<input type="file" accept=".json" style="display:none" onchange="App.importData(this.files[0])">
+          </label>
+        </div>
+        197 Yersin, Phú Cường 1, Thủ Dầu Một
+      </div>
+    </div>
+    <div class="main">
+      <div class="topbar" id="topbar"></div>
+      <div class="content" id="content"></div>
+    </div>
+  `;
+  app.querySelectorAll('.tab-btn').forEach(b=>{
+    b.addEventListener('click', ()=>switchTab(b.dataset.tab));
+  });
+  switchTab(ACTIVE_TAB);
+}
+
+function switchTab(id){
+  ACTIVE_TAB = id;
+  document.querySelectorAll('.tab-btn').forEach(b=>b.classList.toggle('active', b.dataset.tab===id));
+  renderTopbar();
+  renderContent();
+}
+
+function storeLabelHtml(){
+  return `<div class="field"><label>Showroom</label><div style="font-weight:600; padding:7px 0;">${escapeHtml(STATE.currentStore)}</div></div>`;
+}
+function monthSelectHtml(){
+  return `<div class="field"><label>Tháng</label>
+    <div style="display:flex; align-items:center; gap:4px;">
+      <button class="btn ghost sm" style="padding:6px 9px;" onclick="App.shiftMonth(-1)" title="Tháng trước">‹</button>
+      <input type="month" value="${STATE.currentMonth}" onchange="App.setMonth(this.value)" style="width:150px;">
+      <button class="btn ghost sm" style="padding:6px 9px;" onclick="App.shiftMonth(1)" title="Tháng sau">›</button>
+    </div></div>`;
+}
+function dateSelectHtml(){
+  return `<div class="field"><label>Ngày điều hành</label>
+    <input type="date" value="${STATE.currentDate}" onchange="App.setDate(this.value)"></div>`;
+}
+
+const TITLES = {
+  dashboard:['Bảng điều hành','Tổng quan hiệu quả kinh doanh theo thời gian thực'],
+  mtthang:['Mục tiêu tháng','Nhận mục tiêu công ty giao và chia mục tiêu theo từng ngày'],
+  planh2:['Kế hoạch vận hành','Theo dõi doanh thu, nhân sự và hành động trọng tâm mỗi ngày'],
+  data:['Nhập dữ liệu bán hàng','Đổ dữ liệu bán hàng từ hệ thống POS để tự động cập nhật toàn bộ báo cáo'],
+  flow:['Flow chỉ số','Hiệu quả từng nhân viên theo ngày điều hành'],
+  atv:['ATV — Giá trị hóa đơn trung bình','Đo lường hiệu quả ATV theo quãng ngày'],
+  tudo:['Tủ đồ','Danh sách khách hàng sử dụng dịch vụ Tủ đồ'],
+  goidien:['Gọi điện chăm sóc khách hàng','Danh sách gọi điện và thống kê hiệu quả'],
+  zalo:['Zalo chăm sóc khách hàng','Kịch bản & nội dung nhắn tin mẫu'],
+  daotao:['Đào tạo','Kế hoạch đào tạo theo tuần và coaching cá nhân theo KPI'],
+  phanca:['Phân ca','Lịch phân ca nhân sự theo tuần'],
+  hanghoa:['Hàng hóa','Checklist quản lý hàng hóa cửa hàng'],
+  integrity:['Integrity','Cam kết & nội quy vận hành trong tháng'],
+};
+
+function renderTopbar(){
+  const top = document.getElementById('topbar');
+  const [title] = TITLES[ACTIVE_TAB];
+  let right = storeLabelHtml();
+  if(['mtthang','planh2','daotao','hanghoa','integrity','goidien'].includes(ACTIVE_TAB)) right += monthSelectHtml();
+  if(ACTIVE_TAB==='flow' && curStore()._flowMode!=='range') right += dateSelectHtml();
+  top.innerHTML = `<h1>${title}</h1>${right}`;
+}
+
+function renderContent(){
+  const c = document.getElementById('content');
+  const fn = RENDERERS[ACTIVE_TAB];
+  c.innerHTML = fn ? fn() : '<div class="empty-state">Đang phát triển…</div>';
+  const post = POST_RENDER[ACTIVE_TAB];
+  if(post) post();
+}
+
+const RENDERERS = {};
+const POST_RENDER = {};
+
+const App = {
+  setMonth(v){ STATE.currentMonth=v; saveState(); switchTab(ACTIVE_TAB); },
+  shiftMonth(delta){
+    const {y,m} = parseYm(STATE.currentMonth);
+    const d = new Date(y, m-1+delta, 1);
+    STATE.currentMonth = ymKey(d);
+    saveState(); switchTab(ACTIVE_TAB);
+  },
+  setDate(v){ STATE.currentDate=v; saveState(); switchTab(ACTIVE_TAB); },
+  exportData(){
+    const blob = new Blob([JSON.stringify(STATE, null, 2)], {type:'application/json'});
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url; a.download = 'aristino-van-hanh-'+todayYmd()+'.json';
+    document.body.appendChild(a); a.click(); document.body.removeChild(a);
+    URL.revokeObjectURL(url);
+    toast('Đã xuất file sao lưu dữ liệu');
+  },
+  importData(file){
+    if(!file) return;
+    const reader = new FileReader();
+    reader.onload = function(e){
+      try{
+        const data = JSON.parse(e.target.result);
+        if(!data.stores) throw new Error('File không đúng định dạng');
+        if(!confirm('Nhập dữ liệu sẽ THAY THẾ toàn bộ dữ liệu hiện tại trên máy này. Tiếp tục?')) return;
+        STATE = data;
+        saveState();
+        toast('Đã nhập dữ liệu thành công');
+        renderShell();
+      }catch(err){
+        alert('Không thể đọc file: '+err.message);
+      }
+    };
+    reader.readAsText(file);
+  },
+};
+// ================= TAB: DASHBOARD =================
+RENDERERS.dashboard = function(){
+  const ym = STATE.currentMonth;
+  const today = todayYmd();
+  const store = curStore();
+  const t = store.targets[ym];
+  const target = t? t.target:0;
+  const actual = monthActualTotal(store, ym);
+  const pct = target>0 ? actual/target*100 : 0;
+  const {y,m} = parseYm(ym);
+  const nd = daysInMonth(y,m);
+  const dayOfMonth = (ym===ymKey(new Date())) ? new Date().getDate() : nd;
+  const expectedPct = dayOfMonth/nd*100;
+  const paceCls = pct>=expectedPct-3 ? 'good':'bad';
+
+  const todayTarget = dailyTargetFor(store, today);
+  const todayActual = store.dailyActual[today]||0;
+  const todayPct = todayTarget>0 ? todayActual/todayTarget*100 : 0;
+
+  const staffAgg = activeStaff(store).map(s=>{
+    const rev = salesForMonth(store, ym).filter(r=>r.staffId===s.id).reduce((a,r)=>a+Number(r.amount||0),0);
+    return {name:s.name, rev};
+  }).sort((a,b)=>b.rev-a.rev);
+
+  const days=[];
+  for(let i=13;i>=0;i--){
+    const d=new Date(); d.setDate(d.getDate()-i);
+    const k=ymdKey(d);
+    days.push({k, actual: store.dailyActual[k]||0, target: dailyTargetFor(store,k)});
+  }
+  const maxVal = Math.max(1,...days.map(d=>Math.max(d.actual,d.target)));
+
+  return `
+  <div class="card">
+    <h2>${escapeHtml(STATE.currentStore)}</h2>
+    <p class="desc">Tiến độ mục tiêu tháng ${monthLabel(ym)}</p>
+    <div class="grid-3">
+      <div class="kpi"><div class="lbl">Mục tiêu tháng</div><div class="val">${fmtMoney(target)}</div></div>
+      <div class="kpi"><div class="lbl">Thực đạt</div><div class="val">${fmtMoney(actual)}</div>
+        <div class="sub ${paceCls==='good'?'good':'bad'}">Kỳ vọng đến hôm nay: ${fmtNum(expectedPct)}%</div></div>
+      <div class="kpi"><div class="lbl">% Hoàn thành</div><div class="val">${fmtNum(pct)}%</div>
+        <div class="progress ${paceCls}"><div style="width:${Math.min(100,pct)}%"></div></div></div>
+    </div>
+    <div class="divider"></div>
+    <div class="grid-3">
+      <div class="kpi"><div class="lbl">Target hôm nay</div><div class="val" style="font-size:18px">${fmtMoney(todayTarget)}</div></div>
+      <div class="kpi"><div class="lbl">Thực đạt hôm nay</div><div class="val" style="font-size:18px">${fmtMoney(todayActual)}</div></div>
+      <div class="kpi"><div class="lbl">% ngày</div><div class="val" style="font-size:18px">${fmtNum(todayPct)}%</div></div>
+    </div>
+    ${!t || !t.distributed ? `<p class="hint">⚠️ Chưa chia mục tiêu tháng này. Vào tab <strong>Mục tiêu tháng</strong> để thiết lập.</p>`:''}
+  </div>
+
+  <div class="card">
+    <h2>Xếp hạng nhân viên tháng</h2>
+    <p class="desc">Theo doanh thu tích lũy tháng ${monthLabel(ym)}</p>
+    ${staffAgg.length===0?'<div class="empty-state">Chưa có nhân sự / dữ liệu bán hàng</div>':`
+    <div class="table-wrap"><table class="data-table">
+      <thead><tr><th>#</th><th>Nhân viên</th><th>Doanh thu</th></tr></thead>
+      <tbody>${staffAgg.map((s,i)=>`<tr><td>${i+1}</td><td>${escapeHtml(s.name)}</td><td>${fmtMoney(s.rev)}</td></tr>`).join('')}</tbody>
+    </table></div>`}
+  </div>
+
+  <div class="card">
+    <h2>Diễn biến 14 ngày gần nhất</h2>
+    <div style="display:flex; align-items:flex-end; gap:6px; height:140px; padding-top:10px;">
+      ${days.map(d=>{
+        const hA = Math.max(2, d.actual/maxVal*120);
+        const hT = Math.max(1, d.target/maxVal*120);
+        return `<div style="flex:1; text-align:center;">
+          <div style="position:relative; height:120px; display:flex; align-items:flex-end; justify-content:center;">
+            <div style="width:60%; background:var(--line-strong); position:absolute; bottom:0; height:${hT}px;"></div>
+            <div style="width:36%; background:${d.actual>=d.target && d.target>0 ?'var(--good)':'var(--brass)'}; position:relative; height:${hA}px; z-index:1;"></div>
+          </div>
+          <div style="font-size:9.5px; color:#8a8270; margin-top:4px;">${d.k.slice(8,10)}/${d.k.slice(5,7)}</div>
+        </div>`;
+      }).join('')}
+    </div>
+    <p class="mini-note">Cột đậm = doanh thu thực đạt · cột nhạt = target ngày</p>
+  </div>
+
+  <div class="card" style="background:var(--brass-soft); border-color:var(--line-strong);">
+    <p class="desc" style="margin:0; color:var(--ink-soft);">💾 Dữ liệu được lưu ngay trên trình duyệt của thiết bị này. Dùng nút <strong>Xuất dữ liệu</strong> ở góc trái định kỳ để sao lưu ra file .json, phòng khi đổi máy hoặc xoá trình duyệt.</p>
+  </div>
+  `;
+};
+// ================= TAB: MỤC TIÊU THÁNG =================
+RENDERERS.mtthang = function(){
+  const store = curStore();
+  const ym = STATE.currentMonth;
+  const t = getOrInitTarget(store, ym);
+  const staffs = activeStaff(store);
+  const sumHeso = staffs.reduce((a,s)=>a+(Number(s.heso)||0),0);
+
+  const {y,m} = parseYm(ym);
+  const nd = daysInMonth(y,m);
+  let dayCols = '';
+  for(let d=1; d<=nd; d++){
+    const dt = new Date(y,m-1,d);
+    dayCols += `<th class="${isWeekend(dt)?'weekend':''}">${d}/${m}<br><span style="font-weight:400;opacity:.7">${WEEKDAY_VN[dt.getDay()]}</span></th>`;
+  }
+
+  function dailyRowCells(perStaffShare){
+    let out='';
+    for(let d=1; d<=nd; d++){
+      const dt=new Date(y,m-1,d); const key=ymdKey(dt);
+      const val = t.distributed ? (t.dailyTargets[key]||0) * perStaffShare : 0;
+      out += `<td class="${isWeekend(dt)?'weekend':''}">${t.distributed? fmtMoney(val): '—'}</td>`;
+    }
+    return out;
+  }
+
+  return `
+  <div class="card">
+    <h2>Mục tiêu công ty giao — ${monthLabel(ym)}</h2>
+    <p class="desc">Nhập mục tiêu công ty giao cho cửa hàng, sau đó bấm "Chia mục tiêu theo ngày" để tự động phân bổ.</p>
+    <div class="grid-6">
+      <div class="field"><label>Target doanh thu tháng</label><input type="number" value="${t.target}" onchange="App.mt.setField('target', this.value)"></div>
+      <div class="field"><label>ATV mục tiêu</label><input type="number" value="${t.atv}" onchange="App.mt.setField('atv', this.value)"></div>
+      <div class="field"><label>UTP mục tiêu</label><input type="number" step="0.1" value="${t.utp}" onchange="App.mt.setField('utp', this.value)"></div>
+      <div class="field"><label>CR mục tiêu</label><input type="number" step="0.01" value="${t.cr}" onchange="App.mt.setField('cr', this.value)"></div>
+      <div class="field"><label>DT nước hoa</label><input type="number" value="${t.dtNuocHoa}" onchange="App.mt.setField('dtNuocHoa', this.value)"></div>
+      <div class="field"><label>DT tủ đồ</label><input type="number" value="${t.dtTuDo}" onchange="App.mt.setField('dtTuDo', this.value)"></div>
+    </div>
+    <div class="divider"></div>
+    <div class="section-row" style="align-items:flex-end;">
+      <div class="field"><label>Hệ số cuối tuần (T7/CN so với ngày thường)</label><input style="width:140px" type="number" step="0.1" value="${t.weekendMultiplier}" onchange="App.mt.setField('weekendMultiplier', this.value)"></div>
+      <button class="btn brass" onclick="App.mt.distribute()">${icon('flow')} Chia mục tiêu theo ngày</button>
+      <button class="btn ghost" onclick="App.mt.copyPrev()">${icon('copy')} Sao chép từ tháng trước</button>
+      ${t.distributed?'<span class="tag on">Đã chia mục tiêu</span>':'<span class="tag neutral">Chưa chia mục tiêu</span>'}
+    </div>
+  </div>
+
+  <div class="card">
+    <h2>Nhân sự &amp; hệ số</h2>
+    <p class="desc">Hệ số quyết định tỷ trọng mục tiêu cá nhân mỗi ngày. Thêm/ngưng nhân sự khi có biến động.</p>
+    <div class="table-wrap"><table class="data-table">
+      <thead><tr><th>Nhân viên</th><th>Hệ số</th><th>Tỷ trọng</th><th>Target tháng cá nhân</th><th></th></tr></thead>
+      <tbody>
+      ${staffs.map(s=>{
+        const share = sumHeso>0? (Number(s.heso)||0)/sumHeso:0;
+        return `<tr>
+          <td><input type="text" value="${escapeHtml(s.name)}" onchange="App.mt.setStaffField('${s.id}','name',this.value)"></td>
+          <td><input type="number" step="0.1" style="width:70px" value="${s.heso}" onchange="App.mt.setStaffField('${s.id}','heso',this.value)"></td>
+          <td>${fmtNum(share*100)}%</td>
+          <td>${fmtMoney(t.target*share)}</td>
+          <td><button class="icon-btn" title="Ngưng làm việc" onclick="App.mt.removeStaff('${s.id}')">${icon('trash')}</button></td>
+        </tr>`;
+      }).join('')}
+      </tbody>
+    </table></div>
+    <div style="margin-top:12px;">
+      <button class="btn ghost sm" onclick="App.mt.addStaff()">${icon('plus')} Thêm nhân viên</button>
+    </div>
+    ${(()=>{
+      const inactive = store.staff.filter(s=>s.active===false);
+      if(inactive.length===0) return '';
+      return `<div class="divider"></div>
+      <label style="font-family:var(--font-label);font-size:10.5px;letter-spacing:.09em;text-transform:uppercase;color:#8a8270;">Nhân sự đã ngưng</label>
+      <div style="margin-top:8px;">${inactive.map(s=>`<span class="staff-chip">${escapeHtml(s.name)}
+        <button onclick="App.mt.reactivateStaff('${s.id}')" title="Khôi phục" style="color:var(--good);">↺</button>
+        <button onclick="App.mt.deleteStaffPermanently('${s.id}')" title="Xoá vĩnh viễn">✕</button>
+      </span>`).join('')}</div>`;
+    })()}
+  </div>
+
+  <div class="card">
+    <h2>Mục tiêu chia theo ngày</h2>
+    <p class="desc">${t.distributed? 'Đã phân bổ tự động theo hệ số cuối tuần. Chỉnh sửa mục tiêu/hệ số và bấm "Chia mục tiêu theo ngày" để cập nhật lại.' : 'Chưa chia mục tiêu — bấm nút phía trên để tạo target theo ngày.'}</p>
+    <div class="table-wrap"><table class="data-table">
+      <thead><tr><th style="position:sticky;left:0;background:var(--ink);">Mục tiêu</th>${dayCols}</tr></thead>
+      <tbody>
+        <tr class="total-row"><td style="position:sticky;left:0;background:var(--brass-soft);">Doanh thu (100%)</td>${dailyRowCells(1)}</tr>
+        ${staffs.map(s=>{
+          const share = sumHeso>0? (Number(s.heso)||0)/sumHeso:0;
+          return `<tr><td style="position:sticky;left:0;background:#fff;">${escapeHtml(s.name)}</td>${dailyRowCells(share)}</tr>`;
+        }).join('')}
+      </tbody>
+    </table></div>
+  </div>
+  `;
+};
+
+window.App = window.App || {};
+App.mt = {
+  setField(f,v){
+    const store=curStore(); const t=getOrInitTarget(store, STATE.currentMonth);
+    t[f] = (f==='weekendMultiplier'||f==='target'||f==='atv'||f==='utp'||f==='cr'||f==='dtNuocHoa'||f==='dtTuDo') ? Number(v) : v;
+    if(t.distributed) distributeTarget(store, STATE.currentMonth); // keep in sync
+    saveState(); renderContent();
+  },
+  distribute(){
+    distributeTarget(curStore(), STATE.currentMonth);
+    toast('Đã chia mục tiêu theo ngày');
+    renderContent();
+  },
+  copyPrev(){
+    const store=curStore(); const ym=STATE.currentMonth;
+    const {y,m}=parseYm(ym);
+    const prevYm = m===1 ? (y-1)+'-12' : y+'-'+pad2(m-1);
+    const prev = store.targets[prevYm];
+    if(!prev){ toast('Không tìm thấy mục tiêu tháng trước'); return; }
+    store.targets[ym] = JSON.parse(JSON.stringify(prev));
+    store.targets[ym].distributed = false;
+    saveState(); renderContent();
+    toast('Đã sao chép mục tiêu tháng trước');
+  },
+  addStaff(){
+    const name = prompt('Tên nhân viên mới:');
+    if(!name) return;
+    curStore().staff.push({id:uid(), name, heso:1, active:true});
+    saveState(); renderContent();
+  },
+  removeStaff(id){
+    if(!confirm('Ngưng ghi nhận nhân sự này khỏi mục tiêu & báo cáo?')) return;
+    const s = curStore().staff.find(x=>x.id===id);
+    if(s) s.active=false;
+    saveState(); renderContent();
+  },
+  reactivateStaff(id){
+    const s = curStore().staff.find(x=>x.id===id);
+    if(s) s.active=true;
+    saveState(); renderContent();
+  },
+  deleteStaffPermanently(id){
+    if(!confirm('Xoá vĩnh viễn nhân sự này? Chỉ nên dùng khi thêm nhầm — dữ liệu doanh thu cũ gắn với nhân sự này vẫn được giữ nhưng sẽ hiển thị "(đã xoá)".')) return;
+    const store = curStore();
+    store.staff = store.staff.filter(s=>s.id!==id);
+    saveState(); renderContent();
+  },
+  setStaffField(id,f,v){
+    const s = curStore().staff.find(x=>x.id===id);
+    if(!s) return;
+    s[f] = f==='heso'? Number(v) : v;
+    saveState(); renderContent();
+  },
+};
+// ================= TAB: KẾ HOẠCH VẬN HÀNH (PLAN H2) =================
+RENDERERS.planh2 = function(){
+  const store = curStore();
+  const ym = STATE.currentMonth;
+  const t = store.targets[ym];
+  const staffs = activeStaff(store);
+  const sumHeso = staffs.reduce((a,s)=>a+(Number(s.heso)||0),0);
+  const {y,m} = parseYm(ym);
+  const nd = daysInMonth(y,m);
+  const today = todayYmd();
+
+  const monthTarget = t? t.target:0;
+  const monthActual = monthActualTotal(store, ym);
+  const gap = monthActual - monthTarget; // âm = thiếu, dương = vượt
+  const pct = monthTarget>0? monthActual/monthTarget*100:0;
+
+  let rows = '';
+  for(let d=1; d<=nd; d++){
+    const dt=new Date(y,m-1,d); const key=ymdKey(dt);
+    const target = t&&t.distributed ? (t.dailyTargets[key]||0) : 0;
+    const actual = store.dailyActual[key]||0;
+    const g = actual-target; // âm = thiếu, dương = vượt
+    const isPast = key<=today;
+    let statusHtml='<span class="tag neutral">Chưa tới</span>';
+    if(isPast && target>0) statusHtml = actual>=target ? '<span class="tag on">Ontrack</span>' : '<span class="tag off">Offtrack</span>';
+    rows += `<tr class="${isWeekend(dt)?'weekend':''} ${key===today?'':''}">
+      <td>${d}/${m} — ${WEEKDAY_VN[dt.getDay()]}${key===today?' <span class="tag neutral">Hôm nay</span>':''}</td>
+      <td>${target>0?fmtMoney(target):'—'}</td>
+      <td><input type="number" style="width:130px" value="${actual||''}" placeholder="0" onchange="App.plan.setActual('${key}', this.value)"></td>
+      <td style="color:${g<0?'var(--bad)':'var(--good)'}">${target>0? fmtSigned(g):'—'}</td>
+      <td>${statusHtml}</td>
+    </tr>`;
+  }
+
+  const staffPlanRows = staffs.map(s=>{
+    let cells='';
+    for(let d=1; d<=nd; d++){
+      const dt=new Date(y,m-1,d); const key=ymdKey(dt);
+      const share = sumHeso>0? (Number(s.heso)||0)/sumHeso:0;
+      const target = t&&t.distributed ? (t.dailyTargets[key]||0)*share : 0;
+      const actual = staffRevenueOnDate(store, key, s.id);
+      cells += `<td class="${isWeekend(dt)?'weekend':''}"><div style="font-weight:600">${target>0?fmtMoney(target):'—'}</div><div style="color:#8a8270">${fmtMoney(actual)}</div></td>`;
+    }
+    return `<tr><td>${escapeHtml(s.name)}</td>${cells}</tr>`;
+  }).join('');
+  let dayHead='';
+  for(let d=1; d<=nd; d++){ const dt=new Date(y,m-1,d); dayHead+=`<th class="${isWeekend(dt)?'weekend':''}">${d}</th>`; }
+
+  const actions = ensurePlanActions(store, ym);
+
+  return `
+  <div class="card">
+    <h2>Tổng quan tháng ${monthLabel(ym)}</h2>
+    ${!t || !t.distributed ? `<div class="empty-state"><div class="big">Chưa có mục tiêu tháng này</div>Vào tab <strong>Mục tiêu tháng</strong> để nhập &amp; chia mục tiêu trước khi vận hành.</div>` : `
+    <div class="grid-4">
+      <div class="kpi"><div class="lbl">Target tháng</div><div class="val">${fmtMoney(monthTarget)}</div></div>
+      <div class="kpi"><div class="lbl">Thực đạt</div><div class="val">${fmtMoney(monthActual)}</div></div>
+      <div class="kpi"><div class="lbl">GAP (thực đạt − target)</div><div class="val" style="color:${gap<0?'var(--bad)':'var(--good)'}">${fmtSigned(gap)}</div></div>
+      <div class="kpi"><div class="lbl">% Hoàn thành</div><div class="val">${fmtNum(pct)}%</div>
+        <div class="progress ${pct>=100?'good':''}"><div style="width:${Math.min(100,pct)}%"></div></div></div>
+    </div>`}
+  </div>
+
+  <div class="card">
+    <h2>Doanh thu theo ngày</h2>
+    <p class="desc">Nhập doanh thu thực đạt mỗi ngày — hệ thống tự so sánh với target đã chia ở Mục tiêu tháng.</p>
+    <div class="table-wrap" style="max-height:480px; overflow-y:auto;"><table class="data-table">
+      <thead><tr><th>Ngày</th><th>Target</th><th>Thực đạt</th><th>GAP</th><th>Trạng thái</th></tr></thead>
+      <tbody>${rows}</tbody>
+    </table></div>
+  </div>
+
+  <div class="card">
+    <h2>Kế hoạch nhân sự theo ngày</h2>
+    <p class="desc">Target cá nhân tự tính theo hệ số (dòng trên) và doanh thu thực đạt cá nhân (dòng dưới, lấy từ Nhập dữ liệu).</p>
+    <div class="table-wrap"><table class="data-table">
+      <thead><tr><th>Nhân viên</th>${dayHead}</tr></thead>
+      <tbody>${staffPlanRows || '<tr><td colspan="99">Chưa có nhân sự</td></tr>'}</tbody>
+    </table></div>
+  </div>
+
+  <div class="card">
+    <h2>Hành động trọng tâm trong tháng</h2>
+    <p class="desc">Layer mục tiêu, hành động chi tiết và theo dõi thực hiện theo từng ngày. Có thể thêm/xoá/chỉnh sửa tự do mỗi tháng.</p>
+    <div style="margin-bottom:12px; display:flex; gap:8px;">
+      <button class="btn brass sm" onclick="App.plan.addAction()">${icon('plus')} Thêm hành động</button>
+      <button class="btn ghost sm" onclick="App.plan.copyPrev()">${icon('copy')} Sao chép tháng trước</button>
+    </div>
+    ${actions.length===0? '<div class="empty-state">Chưa có hành động nào trong tháng này</div>' : actions.map((a,idx)=>renderActionRow(a, idx, nd, y, m)).join('')}
+  </div>
+  `;
+};
+
+function renderActionRow(a, idx, nd, y, m){
+  let dayChecks='';
+  for(let d=1; d<=nd; d++){
+    const dt=new Date(y,m-1,d); const key=ymdKey(dt);
+    const done = !!(a.done && a.done[key]);
+    dayChecks += `<div class="day-check ${done?'done':''} ${isWeekend(dt)?'weekend-off':''}" onclick="App.plan.toggleDay('${a.id}','${key}')">${d}</div>`;
+  }
+  return `
+  <div class="card" style="background:#fbfaf6; box-shadow:none; border:1px solid var(--line); margin-bottom:12px;">
+    <div class="grid-4" style="margin-bottom:10px;">
+      <div class="field"><label>Layer mục tiêu (L1)</label><input type="text" value="${escapeHtml(a.layer1||'')}" onchange="App.plan.setActionField('${a.id}','layer1',this.value)"></div>
+      <div class="field"><label>L2</label><input type="text" value="${escapeHtml(a.l2||'')}" onchange="App.plan.setActionField('${a.id}','l2',this.value)"></div>
+      <div class="field"><label>L3</label><input type="text" value="${escapeHtml(a.l3||'')}" onchange="App.plan.setActionField('${a.id}','l3',this.value)"></div>
+      <div class="field"><label>L4</label><input type="text" value="${escapeHtml(a.l4||'')}" onchange="App.plan.setActionField('${a.id}','l4',this.value)"></div>
+    </div>
+    <div class="grid-3" style="margin-bottom:10px;">
+      <div class="field"><label>Hành động chính</label><input type="text" value="${escapeHtml(a.mainAction||'')}" onchange="App.plan.setActionField('${a.id}','mainAction',this.value)"></div>
+      <div class="field"><label>Hành động chi tiết</label><input type="text" value="${escapeHtml(a.detail||'')}" onchange="App.plan.setActionField('${a.id}','detail',this.value)"></div>
+      <div class="field"><label>Outcome / Output</label><input type="text" value="${escapeHtml(a.outcome||'')}" onchange="App.plan.setActionField('${a.id}','outcome',this.value)"></div>
+    </div>
+    <div class="grid-4" style="margin-bottom:6px;">
+      <div class="field"><label>Người thực hiện</label><input type="text" value="${escapeHtml(a.owner||'')}" onchange="App.plan.setActionField('${a.id}','owner',this.value)"></div>
+      <div class="field"><label>Deadline</label><input type="date" value="${a.deadline||''}" onchange="App.plan.setActionField('${a.id}','deadline',this.value)"></div>
+      <div class="field"><label>Thực đạt</label><input type="number" value="${a.thucDat||0}" onchange="App.plan.setActionField('${a.id}','thucDat',this.value)"></div>
+      <div style="display:flex; align-items:flex-end;"><button class="icon-btn" onclick="App.plan.removeAction('${a.id}')">${icon('trash')} Xóa</button></div>
+    </div>
+    <label style="font-family:var(--font-label);font-size:10.5px;letter-spacing:.09em;text-transform:uppercase;color:#8a8270;">Theo dõi thực hiện theo ngày</label>
+    <div class="day-check-grid">${dayChecks}</div>
+  </div>`;
+}
+
+App.plan = {
+  setActual(key, v){
+    const store=curStore();
+    const amount = Number(v)||0;
+    store.dailyActual[key] = amount;
+    // reconcile a synthetic "manual" sales row so staff breakdown stays consistent when no line-level data
+    saveState(); renderContent();
+  },
+  addAction(){
+    const store=curStore(); const list=ensurePlanActions(store, STATE.currentMonth);
+    list.push({id:uid(), layer1:'', l2:'', l3:'', l4:'', mainAction:'', detail:'', outcome:'', owner:'', deadline:'', thucDat:0, done:{}});
+    saveState(); renderContent();
+  },
+  removeAction(id){
+    const store=curStore(); const list=ensurePlanActions(store, STATE.currentMonth);
+    const i=list.findIndex(x=>x.id===id); if(i>-1) list.splice(i,1);
+    saveState(); renderContent();
+  },
+  setActionField(id,f,v){
+    const store=curStore(); const list=ensurePlanActions(store, STATE.currentMonth);
+    const a=list.find(x=>x.id===id); if(!a) return;
+    a[f]= f==='thucDat'? Number(v): v;
+    saveState(); renderContent();
+  },
+  toggleDay(id,key){
+    const store=curStore(); const list=ensurePlanActions(store, STATE.currentMonth);
+    const a=list.find(x=>x.id===id); if(!a) return;
+    if(!a.done) a.done={};
+    a.done[key] = !a.done[key];
+    saveState(); renderContent();
+  },
+  copyPrev(){
+    const store=curStore(); const ym=STATE.currentMonth;
+    const {y,m}=parseYm(ym);
+    const prevYm = m===1 ? (y-1)+'-12' : y+'-'+pad2(m-1);
+    const prev = store.planActions[prevYm];
+    if(!prev || prev.length===0){ toast('Không có hành động tháng trước'); return; }
+    store.planActions[ym] = JSON.parse(JSON.stringify(prev)).map(r=>({...r, id:uid(), done:{}, thucDat:0}));
+    saveState(); renderContent();
+    toast('Đã sao chép hành động từ tháng trước');
+  },
+};
+// ================= TAB: NHẬP DỮ LIỆU (Data) =================
+function normalizeHeader(s){
+  return String(s==null?'':s).replace(/đ/g,'d').replace(/Đ/g,'D')
+    .normalize('NFD').replace(/[\u0300-\u036f]/g,'')
+    .toLowerCase()
+    .replace(/[^a-z0-9\s]/g,' ')
+    .replace(/\s+/g,' ')
+    .trim();
+}
+const DATA_HEADER_ALIASES = {
+  date: ['ngay','date'],
+  staff: ['ten nvbh','nvbh','ten nhan vien','ten nhan vien ban hang','nhan vien ban hang','ten nv'],
+  group: ['chung loai', 'nhom hang','nhom san pham','loai hang'],
+  amount: ['doanh so ban le','doanh so tinh luong','thanh tien','doanh thu'],
+  billNo: ['chung tu','so chung tu','bill','ma hoa don'],
+  status: ['trang thai'],
+  phone: ['so dien thoai','dien thoai','sdt'],
+  unitPrice: ['don gia'],
+};
+function findHeaderByAliases(rowObj, aliases){
+  const keys = Object.keys(rowObj);
+  for(const k of keys){
+    if(aliases.includes(normalizeHeader(k))) return k;
+  }
+  return null;
+}
+function findHeaderKey(rowObj, aliasKey){
+  return findHeaderByAliases(rowObj, DATA_HEADER_ALIASES[aliasKey]);
+}
+function excelSerialToYmd(n){
+  // Excel serial date (1900 system) -> ymd string. Làm tròn để tránh sai số thập phân
+  // từ file gốc (VD 46206.00000003 vẫn phải ra đúng ngày, không bị lệch xuống ngày trước).
+  const utcDays = Math.round(n) - 25569;
+  const d = new Date(utcDays * 86400 * 1000);
+  return d.getUTCFullYear()+'-'+pad2(d.getUTCMonth()+1)+'-'+pad2(d.getUTCDate());
+}
+function ymdFromSheetDate(d){
+  // SheetJS có thể dựng Date theo mốc UTC-midnight hoặc theo giờ local tuỳ phiên bản/thiết lập.
+  // Nếu giờ UTC là 0h -> ngày được dựng theo UTC-midnight, phải đọc bằng getUTC*.
+  // Nếu không -> đã dựng theo giờ local, đọc bằng getFullYear/getMonth/getDate như thường.
+  if(d.getUTCHours()===0 && d.getUTCMinutes()===0 && d.getUTCSeconds()===0){
+    return d.getUTCFullYear()+'-'+pad2(d.getUTCMonth()+1)+'-'+pad2(d.getUTCDate());
+  }
+  return ymdKey(d);
+}
+function parseDateCell(v){
+  if(v instanceof Date && !isNaN(v)) return ymdFromSheetDate(v);
+  if(typeof v === 'number') return excelSerialToYmd(v);
+  const s = String(v||'').trim();
+  let mm = s.match(/^(\d{1,2})[\/\-](\d{1,2})[\/\-](\d{4})$/);
+  if(mm){ return mm[3]+'-'+pad2(Number(mm[2]))+'-'+pad2(Number(mm[1])); } // dd/mm/yyyy
+  mm = s.match(/^(\d{4})[\/\-](\d{1,2})[\/\-](\d{1,2})$/);
+  if(mm){ return mm[1]+'-'+pad2(Number(mm[2]))+'-'+pad2(Number(mm[3])); } // yyyy-mm-dd
+  return null;
+}
+
+function pickBestSheet(wb, preferredNames, requiredAliasKeys, aliasLookupFn){
+  const names = wb.SheetNames;
+  // 1) ưu tiên theo tên sheet gần đúng
+  for(const pref of preferredNames){
+    const found = names.find(n => normalizeHeader(n).includes(pref));
+    if(found) return XLSX.utils.sheet_to_json(wb.Sheets[found], {defval:'', raw:true});
+  }
+  // 2) tìm sheet có đủ cột bắt buộc
+  for(const n of names){
+    const json = XLSX.utils.sheet_to_json(wb.Sheets[n], {defval:'', raw:true});
+    if(json.length===0) continue;
+    const ok = requiredAliasKeys.every(k => aliasLookupFn(json[0], k));
+    if(ok) return json;
+  }
+  // 3) fallback: sheet đầu tiên có dữ liệu
+  for(const n of names){
+    const json = XLSX.utils.sheet_to_json(wb.Sheets[n], {defval:'', raw:true});
+    if(json.length>0) return json;
+  }
+  return [];
+}
+
+RENDERERS.data = function(){
+  const store = curStore();
+  const staffs = activeStaff(store);
+  const rows = store.sales.slice().sort((a,b)=> b.date.localeCompare(a.date)).slice(0,300);
+  const todaySum = salesForDate(store, STATE.currentDate).reduce((a,r)=>a+Number(r.amount||0),0);
+  const summary = store._lastImportSummary;
+
+  return `
+  <div class="card">
+    <h2>Tải lên dữ liệu bán hàng từ hệ thống</h2>
+    <p class="desc">Tải lên file xuất từ phần mềm bán hàng (giữ nguyên cấu trúc cột như sheet <strong>Data</strong> gốc — cần tối thiểu các cột: <em>Ngày, Tên NVBH, Doanh số bán lẻ</em>; nên có thêm <em>Nhóm hàng, Chứng từ, Số điện thoại, Đơn giá</em> để dùng đầy đủ tính năng Flow chỉ số / ATV / Tủ đồ). Hệ thống tự nhận diện cột và cập nhật toàn bộ báo cáo liên quan.</p>
+    <div class="section-row" style="align-items:center;">
+      <input type="file" id="data_file_input" accept=".xlsx,.xls,.csv">
+      <button class="btn brass" onclick="App.data.importFile()">${icon('flow')} Xử lý &amp; nhập dữ liệu</button>
+      <label style="display:flex; align-items:center; gap:6px; font-size:12.5px; color:var(--ink-soft);">
+        <input type="checkbox" id="data_only_complete" checked style="width:auto;"> Chỉ lấy hoá đơn "Hoàn thành"
+      </label>
+    </div>
+    <div id="data_import_status" style="margin-top:10px;">
+      ${summary ? `<p class="hint">✅ Lần nhập gần nhất: <strong>${summary.rows}</strong> dòng, <strong>${summary.bills}</strong> hoá đơn, từ <strong>${summary.from}</strong> đến <strong>${summary.to}</strong>. ${summary.newStaff>0?`Đã tự tạo <strong>${summary.newStaff}</strong> nhân viên mới từ file.`:''} ${summary.unassignedCount>0?`<strong>${summary.unassignedCount}</strong> dòng không gán NVBH cụ thể (hệ thống tự điền ID cửa hàng) — đã gộp vào mục <strong>"(Chưa gán NVBH)"</strong>, doanh thu vẫn được tính đủ.`:''} ${summary.skipped>0?`Bỏ qua ${summary.skipped} dòng không đọc được ngày hoặc thiếu tên NVBH.`:''}</p>`:''}
+    </div>
+    <p class="mini-note">File cần tải qua internet để dùng thư viện đọc Excel (SheetJS). Nếu máy không có mạng, hãy xuất file dưới dạng .csv rồi tải lên. Dòng doanh số = 0đ (khách dùng Gift Voucher Tủ đồ) vẫn được giữ lại để đối soát ở tab Tủ đồ.</p>
+  </div>
+
+  <div class="card">
+    <h2>Bổ sung / chỉnh sửa thủ công</h2>
+    <p class="desc">Dùng khi cần thêm hoặc sửa 1 hóa đơn lẻ, không cần tải cả file. SĐT và Đơn giá chỉ bắt buộc nếu khách dùng Gift Voucher Tủ đồ (cần đối soát ở tab Tủ đồ).</p>
+    <div class="grid-4">
+      <div class="field"><label>Ngày</label><input type="date" id="qi_date" value="${STATE.currentDate}"></div>
+      <div class="field"><label>Nhân viên bán hàng</label><select id="qi_staff">
+        ${staffs.map(s=>`<option value="${s.id}">${escapeHtml(s.name)}</option>`).join('')}
+      </select></div>
+      <div class="field"><label>Nhóm hàng</label><select id="qi_group">
+        ${GROUPS.map(g=>`<option value="${escapeHtml(g)}">${escapeHtml(g)}</option>`).join('')}
+      </select></div>
+      <div class="field"><label>Doanh số hóa đơn (0 nếu dùng Tủ đồ)</label><input type="number" id="qi_amount" placeholder="VD: 1450000"></div>
+      <div class="field"><label>SĐT khách (nếu có)</label><input type="tel" id="qi_phone" placeholder="VD: 0909123456"></div>
+      <div class="field"><label>Đơn giá sản phẩm (nếu có)</label><input type="number" id="qi_unitprice" placeholder="Giá trị gốc sản phẩm"></div>
+    </div>
+    <div style="margin-top:12px;">
+      <button class="btn ghost" onclick="App.data.addRow()">${icon('plus')} Ghi nhận hóa đơn</button>
+      <button class="btn ghost sm" onclick="App.data.syncToPlan()">${icon('flow')} Đồng bộ tổng bill vào Kế hoạch vận hành</button>
+      <span class="hint">Tổng bill ngày ${STATE.currentDate.split('-').reverse().join('/')}: <strong>${fmtMoney(todaySum)}</strong> · Doanh thu đang ghi ở Kế hoạch vận hành: <strong>${fmtMoney(store.dailyActual[STATE.currentDate]||0)}</strong></span>
+    </div>
+    <p class="mini-note">Lưu ý: doanh thu hiển thị ở tab <strong>Kế hoạch vận hành</strong> là số nhập tay độc lập (đúng như file gốc). Bấm "Đồng bộ" nếu muốn lấy đúng tổng theo hoá đơn đã ghi ở đây.</p>
+    ${staffs.length===0? '<p class="hint">⚠️ Chưa có nhân sự — vào tab Mục tiêu tháng để thêm nhân viên trước.</p>':''}
+  </div>
+
+  <div class="card">
+    <h2>Nhật ký hóa đơn (300 gần nhất)</h2>
+    <div class="table-wrap" style="max-height:520px; overflow-y:auto;"><table class="data-table">
+      <thead><tr><th>Ngày</th><th>Nhân viên</th><th>Nhóm hàng</th><th>Chứng từ</th><th>SĐT</th><th>Đơn giá</th><th>Doanh số</th><th></th></tr></thead>
+      <tbody>
+      ${rows.length===0? '<tr><td colspan="8" style="text-align:center;color:#8a8270;">Chưa có dữ liệu</td></tr>' : rows.map(r=>{
+        const s = store.staff.find(x=>x.id===r.staffId);
+        return `<tr><td>${r.date.split('-').reverse().join('/')}</td><td>${escapeHtml(s?s.name:'(đã xoá)')}</td><td>${escapeHtml(r.group)}</td><td>${escapeHtml(r.billNo||'')}</td><td>${escapeHtml(r.phone||'')}</td><td>${r.unitPrice?fmtMoney(r.unitPrice):'—'}</td><td>${fmtMoney(r.amount)}</td>
+        <td><button class="icon-btn" onclick="App.data.removeRow('${r.id}')">${icon('trash')}</button></td></tr>`;
+      }).join('')}
+      </tbody>
+    </table></div>
+    ${store.sales.length>0?`<div style="margin-top:12px;"><button class="btn danger sm" onclick="App.data.clearAll()">${icon('trash')} Xoá toàn bộ dữ liệu bán hàng</button></div>`:''}
+  </div>
+  `;
+};
+
+App.data = {
+  addRow(){
+    const store = curStore();
+    const date = document.getElementById('qi_date').value || STATE.currentDate;
+    const staffId = document.getElementById('qi_staff').value;
+    const group = document.getElementById('qi_group').value;
+    const amountRaw = document.getElementById('qi_amount').value;
+    const amount = amountRaw===''? 0 : Number(amountRaw);
+    const phone = document.getElementById('qi_phone').value.trim();
+    const unitPrice = Number(document.getElementById('qi_unitprice').value)||0;
+    if(!staffId){ toast('Chưa có nhân viên để chọn'); return; }
+    if(amountRaw==='' && !unitPrice){ toast('Nhập doanh số hoặc đơn giá'); return; }
+    store.sales.push({id:uid(), date, staffId, group, amount, billNo: uid(), phone, unitPrice});
+    saveState();
+    toast('Đã ghi nhận hóa đơn');
+    renderContent();
+  },
+  removeRow(id){
+    const store = curStore();
+    const i = store.sales.findIndex(r=>r.id===id);
+    if(i>-1) store.sales.splice(i,1);
+    saveState(); renderContent();
+  },
+  clearAll(){
+    if(!confirm('Xoá toàn bộ dữ liệu bán hàng đã nhập/tải lên? Không thể hoàn tác.')) return;
+    curStore().sales = [];
+    saveState(); renderContent();
+  },
+  syncToPlan(){
+    const store = curStore();
+    const sum = salesForDate(store, STATE.currentDate).reduce((a,r)=>a+Number(r.amount||0),0);
+    store.dailyActual[STATE.currentDate] = sum;
+    saveState(); toast('Đã đồng bộ vào Kế hoạch vận hành'); renderContent();
+  },
+  importFile(){
+    const input = document.getElementById('data_file_input');
+    const file = input.files && input.files[0];
+    if(!file){ toast('Chọn 1 file trước đã'); return; }
+    if(typeof XLSX === 'undefined'){
+      alert('Không tải được thư viện đọc file (cần kết nối internet lần đầu). Vui lòng kiểm tra mạng rồi thử lại.');
+      return;
+    }
+    const onlyComplete = document.getElementById('data_only_complete').checked;
+    const reader = new FileReader();
+    reader.onload = function(e){
+      try{
+        const data = new Uint8Array(e.target.result);
+        const wb = XLSX.read(data, {type:'array', cellDates:false});
+        const json = pickBestSheet(wb, ['data','ban hang'], ['date','staff','amount'], findHeaderKey);
+        if(json.length===0){ toast('File không có dữ liệu'); return; }
+        const store = curStore();
+        const dateKey = findHeaderKey(json[0],'date');
+        const staffKey = findHeaderKey(json[0],'staff');
+        const groupKey = findHeaderKey(json[0],'group');
+        const amountKey = findHeaderKey(json[0],'amount');
+        const billKey = findHeaderKey(json[0],'billNo');
+        const statusKey = findHeaderKey(json[0],'status');
+        const phoneKey = findHeaderKey(json[0],'phone');
+        const unitPriceKey = findHeaderKey(json[0],'unitPrice');
+        if(!dateKey || !staffKey || !amountKey){
+          alert('Không tìm thấy đủ cột bắt buộc (Ngày, Tên NVBH, Doanh số bán lẻ). Vui lòng kiểm tra lại tiêu đề cột trong file.');
+          return;
+        }
+        let imported=0, skipped=0, newStaff=0, unassignedCount=0;
+        let minDate=null, maxDate=null;
+        const billSet = new Set();
+        json.forEach(row=>{
+          if(onlyComplete && statusKey){
+            const st = normalizeHeader(row[statusKey]);
+            if(st && st!=='hoan thanh') return;
+          }
+          const ymd = parseDateCell(row[dateKey]);
+          // Doanh số = 0 vẫn hợp lệ (khách dùng Gift Voucher Tủ đồ không cần trả thêm tiền)
+          const amountCell = row[amountKey];
+          const amount = amountCell===''||amountCell==null ? 0 : Number(amountCell);
+          if(!ymd || isNaN(amount)){ skipped++; return; }
+          const staffNameRaw = String(row[staffKey]||'').trim();
+          if(!staffNameRaw){ skipped++; return; }
+          // Một số hoá đơn không gán NVBH cụ thể: hệ thống bán hàng tự động điền ID cửa hàng,
+          // hiện ra thành tên/địa chỉ showroom. Doanh thu vẫn tính đầy đủ, nhưng gộp về 1 mục
+          // "(Chưa gán NVBH)" duy nhất thay vì tạo nhiều "nhân viên" trùng tên địa chỉ.
+          const looksLikeStoreFallback = staffNameRaw.length>40 || staffNameRaw.includes(',') || /showroom|kho\b/i.test(staffNameRaw);
+          let s;
+          if(looksLikeStoreFallback){
+            s = store.staff.find(x=>x.systemUnassigned);
+            if(!s){ s = {id:uid(), name:'(Chưa gán NVBH)', heso:0, active:true, systemUnassigned:true}; store.staff.push(s); newStaff++; }
+            unassignedCount++;
+          } else {
+            s = store.staff.find(x=>normalizeHeader(x.name)===normalizeHeader(staffNameRaw));
+            if(!s){ s = {id:uid(), name:staffNameRaw, heso:1, active:true}; store.staff.push(s); newStaff++; }
+          }
+          const group = groupKey ? String(row[groupKey]||'Khác').trim() : 'Khác';
+          const billNo = billKey ? String(row[billKey]||'') : '';
+          const phone = phoneKey ? String(row[phoneKey]||'').trim() : '';
+          const unitPrice = unitPriceKey ? Number(row[unitPriceKey])||0 : 0;
+          store.sales.push({id:uid(), date:ymd, staffId:s.id, group: group||'Khác', amount, billNo: billNo || uid(), phone, unitPrice});
+          if(billNo) billSet.add(staffNameRaw+'|'+billNo); else billSet.add(uid());
+          imported++;
+          if(!minDate || ymd<minDate) minDate=ymd;
+          if(!maxDate || ymd>maxDate) maxDate=ymd;
+        });
+        saveState();
+        store._lastImportSummary = {
+          rows: imported, skipped, newStaff, bills: billSet.size, unassignedCount,
+          from: minDate? minDate.split('-').reverse().join('/'):'—',
+          to: maxDate? maxDate.split('-').reverse().join('/'):'—',
+        };
+        toast('Đã nhập '+imported+' dòng dữ liệu');
+        renderContent();
+      }catch(err){
+        alert('Không đọc được file: '+err.message);
+      }
+    };
+    reader.readAsArrayBuffer(file);
+  },
+};
+// ================= TAB: FLOW CHỈ SỐ =================
+function flowRangeOf(store){
+  if(!store._flowMode) store._flowMode = 'single';
+  if(!store._flowRange) store._flowRange = {from: STATE.currentDate, to: STATE.currentDate};
+  if(store._flowMode==='single') return {from: STATE.currentDate, to: STATE.currentDate};
+  return store._flowRange;
+}
+function targetSumForRange(store, from, to, staffId){
+  let total = 0;
+  let d = parseYmd(from);
+  const end = parseYmd(to);
+  let guard = 0;
+  while(d<=end && guard<400){
+    const key = ymdKey(d);
+    total += staffId ? staffDailyTarget(store, key, staffId) : dailyTargetFor(store, key);
+    d = new Date(d.getFullYear(), d.getMonth(), d.getDate()+1);
+    guard++;
+  }
+  return total;
+}
+
+RENDERERS.flow = function(){
+  const store = curStore();
+  const {from, to} = flowRangeOf(store);
+  const isRange = store._flowMode==='range';
+  const staffs = activeStaff(store);
+  if(!store.flowCustomFocus) store.flowCustomFocus=[];
+
+  const baseFocus = [
+    {v:'revenue', l:'Doanh thu'}, {v:'atv', l:'ATV'}, {v:'bill', l:'Số Bill'}, {v:'pct', l:'% Hoàn thành'},
+  ];
+  const customFocus = store.flowCustomFocus.map(c=>({v:'custom:'+c.id, l:c.label}));
+  const focusOptions = baseFocus.concat(customFocus);
+
+  const rangeSales = salesForRange(store, from, to);
+  const CAT_NUOC_HOA = normalizeHeader('Nước hoa');
+  const CAT_GIFT_VOUCHER = normalizeHeader('Gift Voucher Tiền Mặt');
+
+  const rows = staffs.map(s=>{
+    const staffSales = rangeSales.filter(r=>r.staffId===s.id);
+    const rev = staffSales.reduce((a,r)=>a+Number(r.amount||0),0);
+    const bills = groupBills(staffSales).length;
+    const atv = bills>0 ? rev/bills : 0;
+    const giftVoucher = staffSales.filter(r=>normalizeHeader(r.group)===CAT_GIFT_VOUCHER).reduce((a,r)=>a+Number(r.amount||0),0);
+    const target = targetSumForRange(store, from, to, s.id);
+    const pct = target>0 ? rev/target*100 : 0;
+    const nuocHoa = staffSales.filter(r=>normalizeHeader(r.group)===CAT_NUOC_HOA).reduce((a,r)=>a+Number(r.amount||0),0);
+    const rank = rankFor(target>0? pct : (rev>0?100:0));
+    const customVals = {};
+    store.flowCustomFocus.forEach(c=>{
+      customVals[c.id] = staffSales.filter(r=>normalizeHeader(r.group)===normalizeHeader(c.group)).reduce((a,r)=>a+r.amount,0);
+    });
+    return {s, rev, bills, atv, giftVoucher, target, pct, nuocHoa, rank, customVals};
+  });
+  const totalRev = rows.reduce((a,r)=>a+r.rev,0);
+  const totalBills = rows.reduce((a,r)=>a+r.bills,0);
+  const totalTarget = rows.reduce((a,r)=>a+r.target,0);
+
+  function headerStyle(field){ return store.flowFocus===field ? 'style="background:var(--brass-soft); color:var(--ink); font-weight:700;"' : ''; }
+  function cellStyle(field){ return store.flowFocus===field ? 'style="background:var(--brass-soft); font-weight:700;"' : ''; }
+
+  const groupAgg = {};
+  GROUPS.forEach(g=>groupAgg[g]=0);
+  rangeSales.forEach(r=>{ groupAgg[r.group]=(groupAgg[r.group]||0)+r.amount; });
+  const groupList = Object.keys(groupAgg).filter(g=>groupAgg[g]>0);
+
+  const periodLabel = isRange ? `${from.split('-').reverse().join('/')} — ${to.split('-').reverse().join('/')}` : from.split('-').reverse().join('/');
+
+  return `
+  <div class="card">
+    <h2>Flow chỉ số — ${periodLabel}</h2>
+    <p class="desc">Hiệu quả từng nhân viên theo ngày điều hành hoặc theo khoảng ngày tự chọn.</p>
+    <div class="section-row" style="align-items:flex-end; margin-bottom:14px;">
+      <div class="field"><label>Chế độ xem</label>
+        <div class="pill-tabs" style="margin:0;">
+          <button class="${!isRange?'active':''}" onclick="App.flow.setMode('single')">Ngày đơn</button>
+          <button class="${isRange?'active':''}" onclick="App.flow.setMode('range')">Khoảng ngày</button>
+        </div>
+      </div>
+      ${isRange ? `
+      <div class="field"><label>Từ ngày</label><input type="date" value="${from}" onchange="App.flow.setRange('from', this.value)"></div>
+      <div class="field"><label>Đến ngày</label><input type="date" value="${to}" onchange="App.flow.setRange('to', this.value)"></div>
+      ` : `<p class="mini-note" style="margin:0 0 8px;">Đang dùng ngày điều hành ở thanh trên cùng: <strong>${STATE.currentDate.split('-').reverse().join('/')}</strong></p>`}
+      <div class="field"><label>Chỉ số tập trung</label>
+        <select onchange="App.flow.setFocus(this.value)">
+          ${focusOptions.map(o=>`<option value="${o.v}" ${store.flowFocus===o.v?'selected':''}>${o.l}</option>`).join('')}
+        </select>
+      </div>
+      <button class="btn ghost sm" onclick="App.flow.addCustomFocusPrompt()">${icon('plus')} Thêm chỉ số</button>
+      <button class="btn ghost sm" onclick="App.flow.addStaffPrompt()">${icon('plus')} Thêm nhân sự</button>
+    </div>
+    ${store.flowCustomFocus.length>0?`<div style="margin-bottom:12px;">${store.flowCustomFocus.map(c=>`<span class="staff-chip">${escapeHtml(c.label)} (${escapeHtml(c.group)})<button onclick="App.flow.removeCustomFocus('${c.id}')" title="Xoá chỉ số">✕</button></span>`).join('')}</div>`:''}
+    <div class="table-wrap"><table class="data-table">
+      <thead><tr><th>Nhân sự</th><th ${headerStyle('revenue')}>Doanh thu thực đạt</th><th ${headerStyle('bill')}>Bill</th><th ${headerStyle('atv')}>ATV</th>
+      <th>Nước hoa</th><th>Gift Voucher tiền mặt</th><th ${headerStyle('pct')}>% HT DT</th>
+      ${store.flowCustomFocus.map(c=>`<th ${headerStyle('custom:'+c.id)}>${escapeHtml(c.label)}</th>`).join('')}
+      <th>Xếp hạng</th><th></th></tr></thead>
+      <tbody>
+      ${rows.map(r=>`<tr>
+        <td>${escapeHtml(r.s.name)}</td>
+        <td ${cellStyle('revenue')}>${fmtMoney(r.rev)}</td>
+        <td ${cellStyle('bill')}>${r.bills}</td>
+        <td ${cellStyle('atv')}>${fmtMoney(r.atv)}</td>
+        <td>${fmtMoney(r.nuocHoa)}</td>
+        <td>${fmtMoney(r.giftVoucher)}</td>
+        <td ${cellStyle('pct')}>${r.target>0? fmtNum(r.pct)+'%' : '—'}</td>
+        ${store.flowCustomFocus.map(c=>`<td ${cellStyle('custom:'+c.id)}>${fmtMoney(r.customVals[c.id]||0)}</td>`).join('')}
+        <td class="badge-rank"><span class="tag ${r.rank.cls}">${r.rank.label}</span></td>
+        <td><button class="icon-btn" title="Ngưng làm việc" onclick="App.mt.removeStaff('${r.s.id}'); App.flow.refresh();">${icon('trash')}</button></td>
+      </tr>`).join('')}
+      <tr class="total-row"><td>TOTAL</td><td>${fmtMoney(totalRev)}</td><td>${totalBills}</td><td>${totalBills>0?fmtMoney(totalRev/totalBills):'—'}</td>
+      <td colspan="2"></td><td>${totalTarget>0?fmtNum(totalRev/totalTarget*100)+'%':'—'}</td>
+      ${store.flowCustomFocus.map(()=>'<td></td>').join('')}
+      <td colspan="2"></td></tr>
+      </tbody>
+    </table></div>
+    ${staffs.length===0?'<div class="empty-state">Chưa có nhân sự đang hoạt động</div>':''}
+  </div>
+
+  <div class="card">
+    <h2>Doanh thu theo nhóm hàng ${isRange?'trong khoảng đã chọn':'trong ngày'}</h2>
+    <div class="table-wrap"><table class="data-table">
+      <thead><tr><th>Nhóm hàng</th>${rows.map(r=>`<th>${escapeHtml(r.s.name)}</th>`).join('')}<th>Tổng</th></tr></thead>
+      <tbody>
+      ${groupList.length===0? '<tr><td colspan="99" style="text-align:center;color:#8a8270;">Chưa có dữ liệu bán hàng trong khoảng này</td></tr>' : groupList.map(g=>{
+        const perStaff = rows.map(r=>rangeSales.filter(x=>x.staffId===r.s.id && x.group===g).reduce((a,x)=>a+x.amount,0));
+        return `<tr><td>${escapeHtml(g)}</td>${perStaff.map(v=>`<td>${v>0?fmtMoney(v):'—'}</td>`).join('')}<td><strong>${fmtMoney(groupAgg[g])}</strong></td></tr>`;
+      }).join('')}
+      </tbody>
+    </table></div>
+  </div>
+  `;
+};
+
+App.flow = {
+  setFocus(v){ curStore().flowFocus=v; saveState(); renderContent(); },
+  setMode(v){
+    const store = curStore();
+    store._flowMode = v;
+    if(v==='range' && !store._flowRange) store._flowRange = {from: STATE.currentDate, to: STATE.currentDate};
+    renderTopbar(); renderContent();
+  },
+  setRange(k,v){
+    const store = curStore();
+    if(!store._flowRange) store._flowRange = {from: STATE.currentDate, to: STATE.currentDate};
+    store._flowRange[k] = v;
+    renderContent();
+  },
+  addStaffPrompt(){ App.mt.addStaff(); },
+  addCustomFocusPrompt(){
+    const store = curStore();
+    const knownGroups = Array.from(new Set(store.sales.map(r=>r.group))).filter(Boolean);
+    const hint = knownGroups.length? ('Nhóm hàng có sẵn trong dữ liệu: '+knownGroups.join(', ')+'\n\n'):'';
+    const group = prompt(hint+'Nhập tên nhóm hàng / chỉ số muốn theo dõi riêng (phải khớp đúng tên Nhóm hàng trong Nhập dữ liệu):');
+    if(!group) return;
+    const label = prompt('Đặt tên hiển thị cho cột này:', group) || group;
+    store.flowCustomFocus.push({id:uid(), label, group});
+    saveState(); renderContent();
+  },
+  removeCustomFocus(id){
+    const store = curStore();
+    store.flowCustomFocus = store.flowCustomFocus.filter(c=>c.id!==id);
+    if(store.flowFocus === 'custom:'+id) store.flowFocus='revenue';
+    saveState(); renderContent();
+  },
+  refresh(){ renderContent(); },
+};
+// ================= TAB: ATV =================
+RENDERERS.atv = function(){
+  const store = curStore();
+  if(!store._atvRange) store._atvRange = { from: STATE.currentDate, to: STATE.currentDate };
+  const {from, to} = store._atvRange;
+  const staffs = activeStaff(store);
+  const bucketLabels = ['< 1.000k','1.000k - <1.500k','1.500k - <2.000k','>= 2.000k'];
+
+  const rangeSales = salesForRange(store, from, to);
+  const rows = staffs.map(s=>{
+    const bills = groupBills(rangeSales.filter(r=>r.staffId===s.id));
+    const buckets=[0,0,0,0];
+    bills.forEach(b=>{ buckets[atvBucket(b.total)]++; });
+    const total = bills.reduce((a,b)=>a+b.total,0);
+    const avg = bills.length>0 ? total/bills.length : 0;
+    return {s, buckets, total, count:bills.length, avg};
+  });
+  const grand = [0,0,0,0];
+  rows.forEach(r=>r.buckets.forEach((v,i)=>grand[i]+=v));
+  const grandTotal = rows.reduce((a,r)=>a+r.total,0);
+  const grandCount = rows.reduce((a,r)=>a+r.count,0);
+
+  return `
+  <div class="card">
+    <h2>Đo lường ATV theo quãng ngày</h2>
+    <p class="desc">Chọn quãng ngày để đo hiệu quả giá trị hóa đơn trung bình (AOV) theo từng lốt bán hàng của mỗi nhân viên.</p>
+    <div class="section-row" style="align-items:flex-end;">
+      <div class="field"><label>Từ ngày</label><input type="date" value="${from}" onchange="App.atv.setRange('from', this.value)"></div>
+      <div class="field"><label>Đến ngày</label><input type="date" value="${to}" onchange="App.atv.setRange('to', this.value)"></div>
+      <div class="kpi" style="min-width:160px;"><div class="lbl">ATV trung bình</div><div class="val" style="font-size:20px;">${grandCount>0?fmtMoney(grandTotal/grandCount):'—'}</div></div>
+      <div class="kpi" style="min-width:160px;"><div class="lbl">Tổng số bill</div><div class="val" style="font-size:20px;">${grandCount}</div></div>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2>AOV theo lốt bán hàng</h2>
+    <div class="table-wrap"><table class="data-table">
+      <thead><tr><th>Nhân sự</th>${bucketLabels.map(l=>`<th>${l}</th>`).join('')}<th>Số bill</th><th>ATV</th></tr></thead>
+      <tbody>
+      ${rows.map(r=>`<tr><td>${escapeHtml(r.s.name)}</td>${r.buckets.map(v=>`<td>${v}</td>`).join('')}<td>${r.count}</td><td>${fmtMoney(r.avg)}</td></tr>`).join('')}
+      <tr class="total-row"><td>TOTAL</td>${grand.map(v=>`<td>${v}</td>`).join('')}<td>${grandCount}</td><td>${grandCount>0?fmtMoney(grandTotal/grandCount):'—'}</td></tr>
+      </tbody>
+    </table></div>
+    ${staffs.length===0?'<div class="empty-state">Chưa có nhân sự đang hoạt động</div>':''}
+  </div>
+  `;
+};
+
+App.atv = {
+  setRange(k,v){
+    const store=curStore();
+    if(!store._atvRange) store._atvRange={from:STATE.currentDate, to:STATE.currentDate};
+    store._atvRange[k]=v;
+    renderContent();
+  },
+};
+// ================= TAB: TỦ ĐỒ (Gift Voucher) =================
+function birthdayFieldsHtml(id, customer){
+  const b = customer.bday || {};
+  const months = [1,2,3,4,5,6,7,8,9,10,11,12];
+  const days = Array.from({length:31}, (_,i)=>i+1);
+  return `<div style="display:flex; gap:3px;">
+    <select style="width:56px;" onchange="App.tudo.setBirthdayPart('${id}','d',this.value)">
+      <option value="">Ngày</option>${days.map(x=>`<option value="${x}" ${Number(b.d)===x?'selected':''}>${x}</option>`).join('')}
+    </select>
+    <select style="width:60px;" onchange="App.tudo.setBirthdayPart('${id}','m',this.value)">
+      <option value="">Tháng</option>${months.map(x=>`<option value="${x}" ${Number(b.m)===x?'selected':''}>${x}</option>`).join('')}
+    </select>
+    <input type="number" style="width:66px;" placeholder="Năm" value="${b.y||''}" onchange="App.tudo.setBirthdayPart('${id}','y',this.value)">
+  </div>`;
+}
+function usageTag(val){
+  const isUsed = val==='ĐÃ DÙNG';
+  return `background:${isUsed?'#eef0e6':'#e7f0e8'}; color:${isUsed?'#7d7563':'#2f6f4e'}; font-weight:600;`;
+}
+
+RENDERERS.tudo = function(){
+  const store = curStore();
+  const staffs = activeStaff(store);
+  const list = store.tudo;
+
+  function row(c, idx){
+    const status = wardrobeStatus(store, c);
+    const hasPhone = !!normalizePhone(c.sdt);
+
+    return `<tr>
+      <td>${idx+1}</td>
+      <td><input type="date" style="min-width:128px;" value="${c.ngayMuaDau||''}" onchange="App.tudo.set('${c.id}','ngayMuaDau',this.value)"></td>
+      <td><input type="text" style="min-width:140px;" value="${escapeHtml(c.khachHang||'')}" onchange="App.tudo.set('${c.id}','khachHang',this.value)"></td>
+      <td>${birthdayFieldsHtml(c.id, c)}</td>
+      <td><input type="tel" style="min-width:118px;" value="${escapeHtml(c.sdt||'')}" onchange="App.tudo.set('${c.id}','sdt',this.value)"></td>
+      <td><input type="number" style="width:100px" value="${c.giftVoucher||0}" onchange="App.tudo.set('${c.id}','giftVoucher',this.value)"></td>
+      <td><select style="min-width:130px;" onchange="App.tudo.set('${c.id}','nvtv',this.value)">
+        <option value="">—</option>
+        ${staffs.map(s=>`<option value="${escapeHtml(s.name)}" ${c.nvtv===s.name?'selected':''}>${escapeHtml(s.name)}</option>`).join('')}
+      </select></td>
+      <td title="Voucher 2tr5"><select style="min-width:118px; ${usageTag(c.v25)}" onchange="App.tudo.set('${c.id}','v25',this.value)">
+        ${['CHƯA DÙNG','ĐÃ DÙNG'].map(o=>`<option ${c.v25===o?'selected':''}>${o}</option>`).join('')}
+      </select></td>
+      <td title="Voucher sinh nhật"><select style="min-width:118px; ${usageTag(c.vSinhNhat)}" onchange="App.tudo.set('${c.id}','vSinhNhat',this.value)">
+        ${['CHƯA DÙNG','ĐÃ DÙNG'].map(o=>`<option ${c.vSinhNhat===o?'selected':''}>${o}</option>`).join('')}
+      </select></td>
+      <td title="Điểm tích lũy"><select style="min-width:118px; ${usageTag(c.diemTichLuy)}" onchange="App.tudo.set('${c.id}','diemTichLuy',this.value)">
+        ${['CHƯA DÙNG','ĐÃ DÙNG'].map(o=>`<option ${c.diemTichLuy===o?'selected':''}>${o}</option>`).join('')}
+      </select></td>
+      <td style="min-width:190px;">
+        <div style="padding:6px 8px; border-radius:3px; background:${status.depleted?'#f6e6e1':'#e7f0e8'}; color:${status.depleted?'#a2402f':'#2f6f4e'}; font-weight:700;">
+          ${status.depleted? 'Đã dùng hết' : 'Còn lại: '+fmtMoney(status.remaining)}
+        </div>
+        <div style="font-size:11px; color:#8a8270; margin-top:3px;">Đã dùng ${fmtMoney(status.used)} · ${status.visits} lượt${!hasPhone?' · <span style="color:#a2402f">chưa có SĐT</span>':''}</div>
+        <div style="margin-top:4px; display:flex; gap:6px;">
+          ${status.visits>0?`<button class="btn ghost sm" style="padding:3px 8px; font-size:10.5px;" onclick="App.tudo.toggleHistory('${c.id}')">${store._tudoHistoryOpen===c.id?'Ẩn lịch sử':'Xem lịch sử'}</button>`:''}
+          <button class="btn ${c.manualClosed?'brass':'ghost'} sm" style="padding:3px 8px; font-size:10.5px;" onclick="App.tudo.toggleManualClose('${c.id}')">${c.manualClosed?'Đã khoá thủ công':'Đánh dấu dùng hết'}</button>
+        </div>
+        ${store._tudoHistoryOpen===c.id && status.visits>0 ? `<div style="margin-top:6px; font-size:11px; border-top:1px solid var(--line); padding-top:6px;">
+          ${status.redemptions.map(r=>`<div>${r.date.split('-').reverse().join('/')} — Chứng từ ${escapeHtml(r.billNo)}: <strong>${fmtMoney(r.total)}</strong></div>`).join('')}
+        </div>`:''}
+      </td>
+      <td><input type="text" style="min-width:110px" value="${escapeHtml(c.ghiChu||'')}" onchange="App.tudo.set('${c.id}','ghiChu',this.value)"></td>
+      <td><button class="icon-btn" onclick="App.tudo.remove('${c.id}')">${icon('trash')}</button></td>
+    </tr>`;
+  }
+
+  return `
+  <div class="card">
+    <h2>Danh sách khách hàng Tủ đồ (Gift Voucher)</h2>
+    <p class="desc">Tủ đồ là Gift Voucher trả trước: khách mua 1 lần, dùng dần nhiều lượt đến khi hết tiền. Hệ thống tự đối soát dựa trên <strong>SĐT khách</strong> + các dòng doanh số = 0đ (dùng voucher) trong tab <strong>Nhập dữ liệu</strong>, tính từ sau ngày mua Tủ đồ. Di chuột vào tiêu đề cột viết tắt để xem đầy đủ.</p>
+    <button class="btn brass sm" style="margin-bottom:14px;" onclick="App.tudo.add()">${icon('plus')} Thêm khách hàng</button>
+    <div class="table-wrap"><table class="data-table compact">
+      <thead><tr><th>STT</th><th>Ngày mua đầu</th><th>Khách hàng</th><th>Sinh nhật</th><th>SĐT</th><th title="Gift Voucher tiền mặt (nạp ban đầu)">GV tiền mặt</th><th>NVTV</th>
+      <th title="Voucher 2tr5">V.2tr5</th><th title="Voucher sinh nhật">V.Sinh nhật</th><th title="Điểm tích lũy">Điểm TL</th><th>Tình trạng Gift Voucher</th><th>Ghi chú</th><th></th></tr></thead>
+      <tbody>${list.length===0? '<tr><td colspan="13" style="text-align:center;color:#8a8270;">Chưa có khách hàng nào</td></tr>' : list.map(row).join('')}</tbody>
+    </table></div>
+  </div>
+  `;
+};
+
+App.tudo = {
+  add(){
+    curStore().tudo.push({id:uid(), ngayMuaDau:todayYmd(), khachHang:'', sinhNhat:'', sdt:'', giftVoucher:0, nvtv:'', v25:'CHƯA DÙNG', vSinhNhat:'CHƯA DÙNG', diemTichLuy:'CHƯA DÙNG', ghiChu:'', manualClosed:false});
+    saveState(); renderContent();
+  },
+  remove(id){
+    const list=curStore().tudo; const i=list.findIndex(x=>x.id===id); if(i>-1) list.splice(i,1);
+    saveState(); renderContent();
+  },
+  set(id,f,v){
+    const c = curStore().tudo.find(x=>x.id===id); if(!c) return;
+    c[f] = ['giftVoucher'].includes(f) ? Number(v) : v;
+    saveState(); renderContent();
+  },
+  setBirthdayPart(id, part, v){
+    const c = curStore().tudo.find(x=>x.id===id); if(!c) return;
+    if(!c.bday) c.bday = {};
+    c.bday[part] = v?Number(v):'';
+    if(c.bday.y && c.bday.m && c.bday.d){
+      c.sinhNhat = c.bday.y+'-'+pad2(c.bday.m)+'-'+pad2(c.bday.d);
+    } else {
+      c.sinhNhat = '';
+    }
+    saveState(); renderContent();
+  },
+  toggleHistory(id){
+    const store = curStore();
+    store._tudoHistoryOpen = store._tudoHistoryOpen===id ? null : id;
+    renderContent();
+  },
+  toggleManualClose(id){
+    const c = curStore().tudo.find(x=>x.id===id); if(!c) return;
+    c.manualClosed = !c.manualClosed;
+    saveState(); renderContent();
+  },
+};
+// ================= TAB: GỌI ĐIỆN =================
+const GOIDIEN_ALIASES = {
+  name: ['ten khach hang','khach hang'],
+  phone: ['dien thoai','sdt','so dien thoai'],
+  area: ['quan/huyen','quan huyen','huyen','quan'],
+  deadline: ['han vc','han voucher','han su dung'],
+  voucher: ['muc voucher','voucher','uu dai'],
+};
+
+RENDERERS.goidien = function(){
+  const store = curStore();
+  const ym = STATE.currentMonth;
+  const g = ensureGoidien(store, ym);
+  const staffs = activeStaff(store);
+  const stats = callStats(g.list);
+  const STATUS = ['Chưa gọi','Thành công','Không nghe máy','Hẹn gọi lại'];
+  const summary = store._lastCallImportSummary;
+
+  return `
+  <div class="card">
+    <h2>Kịch bản gọi điện</h2>
+    <textarea class="note" onchange="App.goidien.setScript(this.value)">${escapeHtml(g.script)}</textarea>
+  </div>
+
+  <div class="card">
+    <h2>Tải danh sách khách hàng cần gọi từ công ty</h2>
+    <p class="desc">Tải file Excel/CSV công ty gửi xuống (các cột: Tên khách hàng, Điện thoại, Quận/Huyện, Hạn VC, Mức voucher). Danh sách sẽ được thêm vào tháng ${monthLabel(ym)}, không ghi đè danh sách hiện có.</p>
+    <div class="section-row" style="align-items:center;">
+      <input type="file" id="goidien_file_input" accept=".xlsx,.xls,.csv">
+      <button class="btn brass" onclick="App.goidien.importFile()">${icon('flow')} Nhập danh sách</button>
+    </div>
+    ${summary?`<p class="hint" style="margin-top:10px;">✅ Lần nhập gần nhất: đã thêm <strong>${summary.rows}</strong> khách hàng${summary.skipped>0?`, bỏ qua ${summary.skipped} dòng thiếu thông tin`:''}.</p>`:''}
+  </div>
+
+  <div class="card">
+    <h2>Danh sách khách hàng cần gọi — ${monthLabel(ym)}</h2>
+    <button class="btn brass sm" style="margin-bottom:14px;" onclick="App.goidien.add()">${icon('plus')} Thêm khách hàng</button>
+    <div class="table-wrap"><table class="data-table">
+      <thead><tr><th>Khách hàng</th><th>SĐT</th><th>Quận/Huyện</th><th>Hạn voucher</th><th>Mức voucher</th><th>Nhân sự</th><th>Trạng thái</th><th>Ngày gọi</th><th></th></tr></thead>
+      <tbody>
+      ${g.list.length===0? '<tr><td colspan="9" style="text-align:center;color:#8a8270;">Chưa có khách hàng</td></tr>' : g.list.map(c=>`<tr>
+        <td><input type="text" style="min-width:150px;" value="${escapeHtml(c.name||'')}" onchange="App.goidien.set('${c.id}','name',this.value)"></td>
+        <td><input type="tel" style="min-width:120px;" value="${escapeHtml(c.phone||'')}" onchange="App.goidien.set('${c.id}','phone',this.value)"></td>
+        <td><input type="text" style="min-width:130px;" value="${escapeHtml(c.area||'')}" onchange="App.goidien.set('${c.id}','area',this.value)"></td>
+        <td><input type="date" style="min-width:130px;" value="${c.deadline||''}" onchange="App.goidien.set('${c.id}','deadline',this.value)"></td>
+        <td><textarea rows="2" style="min-width:220px; width:100%; resize:vertical; font-family:inherit; font-size:12.8px; border:1px solid transparent; padding:5px; overflow:hidden;" oninput="this.style.height='auto'; this.style.height=(this.scrollHeight)+'px';" onchange="App.goidien.set('${c.id}','voucher',this.value)" onfocus="this.style.borderColor='var(--line-strong)'">${escapeHtml(c.voucher||'')}</textarea></td>
+        <td><select style="min-width:140px;" onchange="App.goidien.set('${c.id}','staff',this.value)">
+          <option value="">—</option>${staffs.map(s=>`<option ${c.staff===s.name?'selected':''}>${escapeHtml(s.name)}</option>`).join('')}
+        </select></td>
+        <td><select style="min-width:130px;" onchange="App.goidien.set('${c.id}','status',this.value)">
+          ${STATUS.map(s=>`<option ${c.status===s?'selected':''}>${s}</option>`).join('')}
+        </select></td>
+        <td><input type="date" style="min-width:130px;" value="${c.callDate||''}" onchange="App.goidien.set('${c.id}','callDate',this.value)"></td>
+        <td><button class="icon-btn" onclick="App.goidien.remove('${c.id}')">${icon('trash')}</button></td>
+      </tr>`).join('')}
+      </tbody>
+    </table></div>
+    ${g.list.length>0?`<div style="margin-top:12px;"><button class="btn danger sm" onclick="App.goidien.clearAll()">${icon('trash')} Xoá toàn bộ danh sách tháng này</button></div>`:''}
+  </div>
+
+  <div class="card">
+    <h2>Thống kê hiệu quả theo nhân sự</h2>
+    <div class="table-wrap"><table class="data-table">
+      <thead><tr><th>Nhân sự</th><th>Tổng số cuộc gọi</th><th>Thành công</th><th>Không nghe máy</th><th>Hẹn gọi lại</th></tr></thead>
+      <tbody>${Object.keys(stats).length===0?'<tr><td colspan="5" style="text-align:center;color:#8a8270;">Chưa có dữ liệu</td></tr>':Object.entries(stats).map(([name,v])=>`<tr><td>${escapeHtml(name)}</td><td>${v.total}</td><td>${v.success}</td><td>${v.noanswer}</td><td>${v.callback}</td></tr>`).join('')}</tbody>
+    </table></div>
+  </div>
+  `;
+};
+
+POST_RENDER.goidien = function(){
+  document.querySelectorAll('table.data-table tbody tr textarea').forEach(el=>{
+    el.style.height = 'auto';
+    el.style.height = el.scrollHeight + 'px';
+  });
+};
+
+App.goidien = {
+  setScript(v){ ensureGoidien(curStore(), STATE.currentMonth).script=v; saveState(); },
+  add(){ ensureGoidien(curStore(), STATE.currentMonth).list.push({id:uid(), name:'', phone:'', area:'', deadline:'', voucher:'', staff:'', status:'Chưa gọi', callDate:todayYmd()}); saveState(); renderContent(); },
+  remove(id){ const l=ensureGoidien(curStore(), STATE.currentMonth).list; const i=l.findIndex(x=>x.id===id); if(i>-1) l.splice(i,1); saveState(); renderContent(); },
+  set(id,f,v){ const c=ensureGoidien(curStore(), STATE.currentMonth).list.find(x=>x.id===id); if(!c) return; c[f]=v; saveState(); renderContent(); },
+  clearAll(){
+    if(!confirm('Xoá toàn bộ danh sách gọi điện tháng này?')) return;
+    ensureGoidien(curStore(), STATE.currentMonth).list = [];
+    saveState(); renderContent();
+  },
+  importFile(){
+    const input = document.getElementById('goidien_file_input');
+    const file = input.files && input.files[0];
+    if(!file){ toast('Chọn 1 file trước đã'); return; }
+    if(typeof XLSX === 'undefined'){
+      alert('Không tải được thư viện đọc file (cần kết nối internet lần đầu). Vui lòng kiểm tra mạng rồi thử lại.');
+      return;
+    }
+    const reader = new FileReader();
+    reader.onload = function(e){
+      try{
+        const data = new Uint8Array(e.target.result);
+        const wb = XLSX.read(data, {type:'array', cellDates:false});
+        const json = pickBestSheet(wb, ['goi dien','khach hang'], ['name'], (row,k)=>findHeaderByAliases(row, GOIDIEN_ALIASES[k]));
+        if(json.length===0){ toast('File không có dữ liệu'); return; }
+        const nameKey = findHeaderByAliases(json[0], GOIDIEN_ALIASES.name);
+        const phoneKey = findHeaderByAliases(json[0], GOIDIEN_ALIASES.phone);
+        if(!nameKey && !phoneKey){
+          alert('Không tìm thấy cột Tên khách hàng / Điện thoại. Vui lòng kiểm tra tiêu đề cột trong file.');
+          return;
+        }
+        const areaKey = findHeaderByAliases(json[0], GOIDIEN_ALIASES.area);
+        const deadlineKey = findHeaderByAliases(json[0], GOIDIEN_ALIASES.deadline);
+        const voucherKey = findHeaderByAliases(json[0], GOIDIEN_ALIASES.voucher);
+        const list = ensureGoidien(curStore(), STATE.currentMonth).list;
+        let imported=0, skipped=0;
+        json.forEach(row=>{
+          const name = nameKey? String(row[nameKey]||'').trim() : '';
+          const phone = phoneKey? String(row[phoneKey]||'').trim() : '';
+          if(!name && !phone){ skipped++; return; }
+          list.push({
+            id:uid(), name, phone,
+            area: areaKey? String(row[areaKey]||'').trim() : '',
+            deadline: deadlineKey? (parseDateCell(row[deadlineKey])||'') : '',
+            voucher: voucherKey? String(row[voucherKey]||'').trim() : '',
+            staff:'', status:'Chưa gọi', callDate:'',
+          });
+          imported++;
+        });
+        saveState();
+        curStore()._lastCallImportSummary = {rows:imported, skipped};
+        toast('Đã thêm '+imported+' khách hàng');
+        renderContent();
+      }catch(err){
+        alert('Không đọc được file: '+err.message);
+      }
+    };
+    reader.readAsArrayBuffer(file);
+  },
+};
+// ================= TAB: ZALO =================
+RENDERERS.zalo = function(){
+  const store = curStore();
+  const z = ensureZalo(store);
+  const fields = [
+    {k:'ketban', l:'Kết bạn Zalo'},
+    {k:'sauMuaHang', l:'Nội dung đi tin sau bán 1 ngày'},
+    {k:'sinhNhatLan1', l:'Khách hàng sinh nhật — đi tin lần 1'},
+    {k:'sinhNhatNhacLai', l:'Khách hàng sinh nhật — nhắc lại'},
+  ];
+  return `
+  <div class="card">
+    <h2>Kịch bản &amp; nội dung nhắn tin mẫu</h2>
+    <p class="desc">Chỉnh sửa nội dung mẫu để đội ngũ sử dụng nhất quán khi chăm sóc khách hàng qua Zalo.</p>
+    ${fields.map(f=>`
+      <div class="field" style="margin-bottom:16px;">
+        <label>${f.l}</label>
+        <textarea class="note lg" onchange="App.zalo.set('${f.k}', this.value)">${escapeHtml(z[f.k]||'')}</textarea>
+      </div>
+    `).join('')}
+  </div>
+  `;
+};
+App.zalo = {
+  set(k,v){ ensureZalo(curStore())[k]=v; saveState(); },
+};
+// ================= TAB: ĐÀO TẠO =================
+RENDERERS.daotao = function(){
+  const store = curStore();
+  const ym = STATE.currentMonth;
+  const d = ensureDaotao(store, ym);
+
+  return `
+  <div class="card">
+    <h2>Kế hoạch đào tạo theo tuần — ${monthLabel(ym)}</h2>
+    <button class="btn brass sm" style="margin-bottom:14px;" onclick="App.daotao.addWeekly()">${icon('plus')} Thêm chủ đề</button>
+    <div class="table-wrap"><table class="data-table">
+      <thead><tr><th>Tuần</th><th>Chủ đề đào tạo</th><th>Mục tiêu</th><th>KPI đo lường</th><th>Hình thức</th><th>Người phụ trách</th><th></th></tr></thead>
+      <tbody>
+      ${d.weekly.map((r,i)=>`<tr>
+        <td><input type="text" style="width:80px" value="${escapeHtml(r.tuan)}" onchange="App.daotao.setWeekly(${i},'tuan',this.value)"></td>
+        <td><input type="text" value="${escapeHtml(r.chude)}" onchange="App.daotao.setWeekly(${i},'chude',this.value)"></td>
+        <td><input type="text" value="${escapeHtml(r.mt)}" onchange="App.daotao.setWeekly(${i},'mt',this.value)"></td>
+        <td><input type="text" value="${escapeHtml(r.kpi)}" onchange="App.daotao.setWeekly(${i},'kpi',this.value)"></td>
+        <td><input type="text" value="${escapeHtml(r.ht)}" onchange="App.daotao.setWeekly(${i},'ht',this.value)"></td>
+        <td><input type="text" value="${escapeHtml(r.owner)}" onchange="App.daotao.setWeekly(${i},'owner',this.value)"></td>
+        <td><button class="icon-btn" onclick="App.daotao.removeWeekly(${i})">${icon('trash')}</button></td>
+      </tr>`).join('')}
+      </tbody>
+    </table></div>
+  </div>
+
+  <div class="card">
+    <h2>Coaching cá nhân theo KPI</h2>
+    <button class="btn brass sm" style="margin-bottom:14px;" onclick="App.daotao.addCoach()">${icon('plus')} Thêm dòng</button>
+    <div class="table-wrap"><table class="data-table">
+      <thead><tr><th>KPI yếu</th><th>Nội dung đào tạo</th><th></th></tr></thead>
+      <tbody>
+      ${d.coaching.map((r,i)=>`<tr>
+        <td><input type="text" value="${escapeHtml(r.kpi)}" onchange="App.daotao.setCoach(${i},'kpi',this.value)"></td>
+        <td><input type="text" value="${escapeHtml(r.noidung)}" onchange="App.daotao.setCoach(${i},'noidung',this.value)"></td>
+        <td><button class="icon-btn" onclick="App.daotao.removeCoach(${i})">${icon('trash')}</button></td>
+      </tr>`).join('')}
+      </tbody>
+    </table></div>
+  </div>
+  `;
+};
+App.daotao = {
+  addWeekly(){ ensureDaotao(curStore(), STATE.currentMonth).weekly.push({tuan:'',chude:'',mt:'',kpi:'',ht:'',owner:''}); saveState(); renderContent(); },
+  removeWeekly(i){ ensureDaotao(curStore(), STATE.currentMonth).weekly.splice(i,1); saveState(); renderContent(); },
+  setWeekly(i,f,v){ ensureDaotao(curStore(), STATE.currentMonth).weekly[i][f]=v; saveState(); },
+  addCoach(){ ensureDaotao(curStore(), STATE.currentMonth).coaching.push({kpi:'',noidung:''}); saveState(); renderContent(); },
+  removeCoach(i){ ensureDaotao(curStore(), STATE.currentMonth).coaching.splice(i,1); saveState(); renderContent(); },
+  setCoach(i,f,v){ ensureDaotao(curStore(), STATE.currentMonth).coaching[i][f]=v; saveState(); },
+};
+// ================= TAB: HÀNG HÓA =================
+RENDERERS.hanghoa = function(){
+  const store = curStore();
+  const ym = STATE.currentMonth;
+  const list = ensureHanghoa(store, ym);
+  return `
+  <div class="card">
+    <h2>Checklist quản lý hàng hóa — ${monthLabel(ym)}</h2>
+    <button class="btn brass sm" style="margin-bottom:14px;" onclick="App.hanghoa.add()">${icon('plus')} Thêm hạng mục</button>
+    <div class="table-wrap"><table class="data-table">
+      <thead><tr><th>Hạng mục</th><th>Nội dung thực hiện</th><th>Chỉ số đo lường (KPI)</th><th>Chu kỳ</th><th></th></tr></thead>
+      <tbody>
+      ${list.map((r,i)=>`<tr>
+        <td><input type="text" value="${escapeHtml(r.hangmuc)}" onchange="App.hanghoa.set(${i},'hangmuc',this.value)"></td>
+        <td><input type="text" value="${escapeHtml(r.noidung)}" onchange="App.hanghoa.set(${i},'noidung',this.value)"></td>
+        <td><input type="text" value="${escapeHtml(r.kpi)}" onchange="App.hanghoa.set(${i},'kpi',this.value)"></td>
+        <td><input type="text" style="width:110px" value="${escapeHtml(r.chuky)}" onchange="App.hanghoa.set(${i},'chuky',this.value)"></td>
+        <td><button class="icon-btn" onclick="App.hanghoa.remove(${i})">${icon('trash')}</button></td>
+      </tr>`).join('')}
+      </tbody>
+    </table></div>
+  </div>
+  `;
+};
+App.hanghoa = {
+  add(){ ensureHanghoa(curStore(), STATE.currentMonth).push({hangmuc:'',noidung:'',kpi:'',chuky:''}); saveState(); renderContent(); },
+  remove(i){ ensureHanghoa(curStore(), STATE.currentMonth).splice(i,1); saveState(); renderContent(); },
+  set(i,f,v){ ensureHanghoa(curStore(), STATE.currentMonth)[i][f]=v; saveState(); },
+};
+
+// ================= TAB: INTEGRITY =================
+RENDERERS.integrity = function(){
+  const store = curStore();
+  const ym = STATE.currentMonth;
+  const text = ensureIntegrity(store, ym);
+  return `
+  <div class="card">
+    <h2>Cam kết &amp; nội quy vận hành — ${monthLabel(ym)}</h2>
+    <p class="desc">Nội dung cam kết Integrity của cửa hàng trong tháng, có thể chỉnh sửa và bổ sung tự do.</p>
+    <textarea class="note" style="min-height:260px;" onchange="App.integrity.set(this.value)">${escapeHtml(text)}</textarea>
+  </div>
+  `;
+};
+App.integrity = {
+  set(v){ curStore().integrity[STATE.currentMonth]=v; saveState(); },
+};
+// ================= TAB: PHÂN CA =================
+function shiftColorOf(store, code){
+  if(!code) return '';
+  const def = store.shiftDefs.find(s=>s.code===code);
+  return def ? def.color : '';
+}
+
+RENDERERS.phanca = function(){
+  const store = curStore();
+  if(!store._phancaWeek) store._phancaWeek = mondayOf(STATE.currentDate);
+  const weekKey = mondayOf(store._phancaWeek);
+  const pc = ensurePhanca(store, weekKey);
+  const monday = parseYmd(weekKey);
+  const days = [];
+  for(let i=0;i<7;i++){ const d=new Date(monday.getFullYear(),monday.getMonth(),monday.getDate()+i); days.push(d); }
+  const SHIFT_OPTS = [''].concat(store.shiftDefs.map(s=>s.code));
+
+  return `
+  <div class="card">
+    <h2>Định nghĩa ca làm việc</h2>
+    <p class="desc">Bổ sung mã ca mới khi cần (ví dụ ca lễ, ca tăng cường) — mỗi mã ca có màu riêng để phân biệt trên lịch.</p>
+    <div style="margin-bottom:12px;">${store.shiftDefs.map(s=>`<span class="staff-chip" style="background:${s.color};"><span class="dot" style="background:rgba(0,0,0,.55);">${escapeHtml(s.code).slice(0,2)}</span>${escapeHtml(s.label)}<button onclick="App.phanca.removeShiftDef('${s.code}')" title="Xoá mã ca">✕</button></span>`).join('')}</div>
+    <div class="grid-4" style="align-items:flex-end;">
+      <div class="field"><label>Mã ca (VD: 5, CaLe)</label><input type="text" id="pc_new_code" placeholder="Mã ca"></div>
+      <div class="field"><label>Diễn giải</label><input type="text" id="pc_new_label" placeholder="VD: Ca lễ 9h-21h"></div>
+      <div class="field"><label>Màu phân biệt</label><input type="color" id="pc_new_color" value="#dcefe3" style="height:36px; padding:2px;"></div>
+      <button class="btn ghost" onclick="App.phanca.addShiftDef()">${icon('plus')} Thêm ca làm</button>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2>Lịch phân ca tuần</h2>
+    <p class="desc">${store.shiftDefs.map(s=>`${escapeHtml(s.code)} = ${escapeHtml(s.label)}`).join(' · ')}</p>
+    <div class="section-row" style="align-items:flex-end; margin-bottom:14px;">
+      <div class="field"><label>Chọn 1 ngày trong tuần</label><input type="date" value="${store._phancaWeek}" onchange="App.phanca.setWeek(this.value)"></div>
+      <div class="kpi"><div class="lbl">Tuần từ</div><div class="val" style="font-size:16px;">${weekKey.split('-').reverse().join('/')} — ${ymdKey(days[6]).split('-').reverse().join('/')}</div></div>
+      <button class="btn ghost sm" onclick="App.phanca.addRow()">${icon('plus')} Thêm nhân sự</button>
+    </div>
+    <div class="table-wrap"><table class="data-table">
+      <thead><tr><th>Nhân sự</th>${days.map(d=>`<th class="${isWeekend(d)?'weekend':''}">${WEEKDAY_VN[d.getDay()]}<br>${d.getDate()}/${d.getMonth()+1}</th>`).join('')}<th></th></tr></thead>
+      <tbody>
+      ${pc.rows.map((r,ri)=>{
+        const s = store.staff.find(x=>x.id===r.staffId);
+        return `<tr><td>${s?escapeHtml(s.name):'(đã xoá)'}</td>${days.map(d=>{
+          const key=ymdKey(d); const val=r.cells[key]||'';
+          const color = shiftColorOf(store, val);
+          return `<td class="${isWeekend(d)?'weekend':''}"><select style="${color?`background:${color};`:''}" onchange="App.phanca.setCell(${ri},'${key}',this.value)">
+            ${SHIFT_OPTS.map(o=>`<option value="${o}" ${val===o?'selected':''}>${o||'—'}</option>`).join('')}
+          </select></td>`;
+        }).join('')}<td><button class="icon-btn" onclick="App.phanca.removeRow(${ri})">${icon('trash')}</button></td></tr>`;
+      }).join('')}
+      </tbody>
+    </table></div>
+    ${pc.rows.length===0?'<div class="empty-state">Chưa có nhân sự trong lịch phân ca</div>':''}
+  </div>
+  `;
+};
+App.phanca = {
+  setWeek(v){ curStore()._phancaWeek = v; renderContent(); },
+  addRow(){
+    const store = curStore(); const weekKey=mondayOf(store._phancaWeek||STATE.currentDate);
+    const pc = ensurePhanca(store, weekKey);
+    const used = pc.rows.map(r=>r.staffId);
+    const avail = activeStaff(store).filter(s=>!used.includes(s.id));
+    if(avail.length===0){ toast('Tất cả nhân sự đã có trong lịch'); return; }
+    pc.rows.push({staffId:avail[0].id, cells:{}});
+    saveState(); renderContent();
+  },
+  removeRow(ri){
+    const store = curStore(); const weekKey=mondayOf(store._phancaWeek||STATE.currentDate);
+    const pc = ensurePhanca(store, weekKey);
+    pc.rows.splice(ri,1);
+    saveState(); renderContent();
+  },
+  setCell(ri,key,v){
+    const store = curStore(); const weekKey=mondayOf(store._phancaWeek||STATE.currentDate);
+    const pc = ensurePhanca(store, weekKey);
+    pc.rows[ri].cells[key]=v;
+    saveState(); renderContent();
+  },
+  addShiftDef(){
+    const store = curStore();
+    const code = document.getElementById('pc_new_code').value.trim();
+    const label = document.getElementById('pc_new_label').value.trim() || code;
+    const color = document.getElementById('pc_new_color').value;
+    if(!code){ toast('Nhập mã ca trước đã'); return; }
+    if(store.shiftDefs.find(s=>s.code===code)){ toast('Mã ca đã tồn tại'); return; }
+    store.shiftDefs.push({code, label, color});
+    saveState(); renderContent();
+  },
+  removeShiftDef(code){
+    const store = curStore();
+    store.shiftDefs = store.shiftDefs.filter(s=>s.code!==code);
+    saveState(); renderContent();
+  },
+};
+
+document.addEventListener('DOMContentLoaded', function(){ renderShell(); });
+
+
+</script>
+</body>
+</html>
